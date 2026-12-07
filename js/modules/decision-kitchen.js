@@ -58,15 +58,38 @@ var BARQ_KITCHEN = (function () {
   }
 
   // ============ تحميل الصفوف الخام حسب الفلاتر، وتجميعها لكل صنف ============
+  // بدل سحبة واحدة بمدى طويل (سنة مثلاً) بتجيب آلاف الصفوف مرة واحدة،
+  // بنقسّم أي مدى تاريخ لشهور تقويمية ونسحب كل شهر لوحده (parallel) —
+  // كده كل سحبة فردية محدودة بحد أقصى شهر واحد، مهما كان المدى المختار طويل
+  function splitIntoMonthRanges(from, to) {
+    var ranges = [];
+    var fromDate = new Date(from + 'T00:00:00Z');
+    var toDate = new Date(to + 'T00:00:00Z');
+    var cursor = new Date(Date.UTC(fromDate.getUTCFullYear(), fromDate.getUTCMonth(), 1));
+    while (cursor <= toDate) {
+      var monthEnd = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 0));
+      var rangeStart = cursor > fromDate ? cursor : fromDate;
+      var rangeEnd = monthEnd < toDate ? monthEnd : toDate;
+      ranges.push([rangeStart.toISOString().slice(0, 10), rangeEnd.toISOString().slice(0, 10)]);
+      cursor = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 1));
+    }
+    return ranges;
+  }
+
   function loadData() {
     var root = document.getElementById('mk-root');
-    if (root) root.innerHTML = '<div class="mk-loading">⏳ جاري تحميل بيانات مطبخ القرار...</div>';
+    // لازم نقرا قيم التاريخ المختارة قبل ما نمسح #mk-root بشاشة التحميل —
+    // كانت بتتمسح الحقول نفسها (#mk-from/#mk-to) قبل قراءتها، فأي تغيير
+    // في التاريخ كان بيتجاهل ويرجع للمدى الافتراضي دايمًا
     var from = document.getElementById('mk-from') ? document.getElementById('mk-from').value : daysAgoStr(6);
     var to = document.getElementById('mk-to') ? document.getElementById('mk-to').value : todayStr();
-    var path = 'menu_analysis?select=*&report_date=gte.' + from + '&report_date=lte.' + to;
-    if (selectedBranch) path += '&branch=eq.' + encodeURIComponent(selectedBranch);
-    return sb(path).then(function (rows) {
-      RAW_ROWS = rows || [];
+    if (root) root.innerHTML = '<div class="mk-loading">⏳ جاري تحميل بيانات مطبخ القرار...</div>';
+    var branchQS = selectedBranch ? '&branch=eq.' + encodeURIComponent(selectedBranch) : '';
+    var ranges = splitIntoMonthRanges(from, to);
+    return Promise.all(ranges.map(function (r) {
+      return sb('menu_analysis?select=*&report_date=gte.' + r[0] + '&report_date=lte.' + r[1] + branchQS);
+    })).then(function (results) {
+      RAW_ROWS = [].concat.apply([], results.map(function (r) { return r || []; }));
       ROWS = aggregate(RAW_ROWS);
       renderShell(from, to);
     }).catch(function (e) {
