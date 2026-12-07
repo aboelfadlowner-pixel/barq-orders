@@ -224,11 +224,28 @@ var SB_WR_URL = 'https://ojvbydnvywbsgyhqftap.supabase.co';
 var SB_WR_KEY = 'sb_publishable_5xjA7HDzuEU7hq16mYSonQ_k8cIKr-K';
 var SB_WR_HEADERS = { 'apikey': SB_WR_KEY, 'Authorization': 'Bearer ' + SB_WR_KEY };
 
-// نفس الأقسام المستخدمة في شاشة "تحضير الأقسام" (orders-dept-prep.js)
-var DEPTS = ['VIP', 'مصنعات', 'مصنعات لحوم و موالح', 'معمل'];
+// الأقسام بتتحمّل ديناميكيًا من sku_departments (كل القيم الموجودة
+// فعليًا) مش قايمة ثابتة — الشاشة دي مفيهاش تسجيل دخول خالص فمفيش داعي
+// نقصرها على الـ4 أقسام اللي ليهم يوزرات تحضير مخصصة بس (زي موالح ومخلل
+// وأي قسم تاني ليه إنتاج فعلي في المصنع)
+var DEPTS = [];
 var activeDept = null;
 var deptItems = []; // صفوف branch_order_items الخام للقسم الحالي، status=done بس
 var bySku = {}; // مجمّعة حسب SKU للعرض كبلاطات
+
+function loadDepts(){
+  document.getElementById('statusText').textContent = 'جاري تحميل الأقسام...';
+  fetch(SB_WR_URL + '/rest/v1/sku_departments?select=department', { headers: SB_WR_HEADERS })
+    .then(function(r){ return r.json(); })
+    .then(function(rows){
+      var set = {};
+      (rows || []).forEach(function(r){ if (r.department) set[r.department] = true; });
+      DEPTS = Object.keys(set).sort();
+      renderDeptTabs();
+      document.getElementById('statusText').textContent = DEPTS.length ? 'اختار قسم' : '⚠️ مفيش أقسام متسجّلة';
+    })
+    .catch(function(){ document.getElementById('statusText').textContent = '⚠️ تعذر تحميل الأقسام'; });
+}
 
 function toast(msg){
   var t = document.getElementById('toast');
@@ -409,7 +426,7 @@ function buildWeightLabelHTML(p, date, sku){
   );
 }
 
-renderDeptTabs();
+loadDepts();
 </script>
 </body>
 </html>
