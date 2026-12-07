@@ -48,14 +48,21 @@ var BARQ_PRODAGG = (function () {
     });
   }
 
+  // الأصناف اللي وحدتها "كيلو" لازم تتراجع وزنها (weighed_at) قبل ما تتعد
+  // جاهزة؛ أي وحدة تانية (قطعة/برطمان) بتتسلّم بعدد الوحدات مباشرة من مدير
+  // القسم (produced_quantity) وجاهزة فورًا من غير محطة مراجعة الوزن
+  function isReady(r) {
+    return r.unit === 'كيلو' ? !!r.weighed_at : true;
+  }
+
   function visibleRows() {
-    return rows.filter(function (r) { return activeTab === 'ready' ? !!r.weighed_at : !r.weighed_at; });
+    return rows.filter(function (r) { return activeTab === 'ready' ? isReady(r) : !isReady(r); });
   }
 
   function renderShell() {
     var root = document.getElementById('pa-root');
     if (!root) return;
-    var readyCount = rows.filter(function (r) { return !!r.weighed_at; }).length;
+    var readyCount = rows.filter(isReady).length;
     var pendingCount = rows.length - readyCount;
     root.innerHTML =
       '<div class="mp-header"><h2>📦 تجميع الإنتاج</h2><p class="mp-sub">إجمالي كل الأقسام لطلبيات النهارده — التصدير بيستخدم الوزن النهائي المُراجَع بس (مش المطلوب).</p></div>' +

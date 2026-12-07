@@ -298,7 +298,10 @@ function loadDeptItems(){
       return fetch(url, { headers: SB_WR_HEADERS }).then(function(r){ return r.json(); });
     })
     .then(function(rows){
-      deptItems = rows || [];
+      // مراجعة الوزن لازمة بس للأصناف اللي بتشتغل بالكيلو (موزونة فعليًا) —
+      // الأصناف اللي وحدتها "قطعة/برطمان" (Unit) بتتسلّم بعدد الوحدات مباشرة
+      // وجاهزة للتصدير من غير محطة الوزن دي أصلًا (شوف production-aggregate.js)
+      deptItems = (rows || []).filter(function(r){ return r.unit === 'كيلو'; });
       bySku = {};
       deptItems.forEach(function(r){
         if (!bySku[r.sku]) bySku[r.sku] = { name: r.product_name, unit: r.unit, rows: [] };
