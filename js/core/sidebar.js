@@ -51,7 +51,8 @@ var BARQ_SECTIONS = [
   { key: 'addons', label: 'الملحقات', icon: '🧩',
     subsections: [
       { key: 'addon-pos', label: '🖨 نقطة البيع (POS)', url: '../touch-print-market.html' },
-      { key: 'addon-pda', label: '📋 استلام وجرد PDA',  url: '../istilam-w-gerd.html' }
+      { key: 'addon-pda', label: '📋 استلام وجرد PDA',  url: '../istilam-w-gerd.html' },
+      { key: 'addon-weigh', label: '⚖️ مراجعة الأوزان والليبل', url: '../weight-review.html' }
     ] },
   { key: 'access-list', label: 'المستخدمين والصلاحيات', icon: '👥' },
   { key: 'support-admin', label: 'بلاغات المستخدمين', icon: '🆘' }
