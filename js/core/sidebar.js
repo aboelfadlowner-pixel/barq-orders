@@ -18,7 +18,8 @@ var BARQ_SECTIONS = [
       { key: 'dept-masnaat',      label: 'تحضير — مصنعات',             roleOnly: 'deptprep_masnaat' },
       { key: 'dept-lahom',        label: 'تحضير — مصنعات لحوم ودواجن', roleOnly: 'deptprep_lahom' },
       { key: 'dept-mo3mal',       label: 'تحضير — معمل',               roleOnly: 'deptprep_mo3mal' },
-      { key: 'orders-factory',    label: 'المصنع' }
+      { key: 'orders-factory',    label: 'المصنع' },
+      { key: 'production-aggregate', label: '📦 تجميع الإنتاج' }
     ] },
   { key: 'purchasing',  label: 'لوحة تحكم المشتريات',   icon: '📦' },
   { key: 'pricing',     label: 'تسعير',                  icon: '💰' },
