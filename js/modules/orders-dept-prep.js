@@ -154,7 +154,7 @@ function switchSubTab(tab) {
 
 async function loadAndRender() {
   try {
-    const url = `${SB_URL}/rest/v1/branch_order_items?select=id,sku,product_name,quantity,unit,prep_status,prep_updated_by,prep_updated_at,shortage_note,order_id,branch_orders!inner(id,branch_name,created_at,status)&branch_orders.status=in.(pending,received)&order=order_id`;
+    const url = `${SB_URL}/rest/v1/branch_order_items?select=id,sku,product_name,quantity,unit,prep_status,prep_updated_by,prep_updated_at,shortage_note,produced_quantity,order_id,branch_orders!inner(id,branch_name,created_at,status)&branch_orders.status=in.(pending,received)&order=order_id`;
     const res = await fetch(url, { headers: SB_HDR });
     if (!res.ok) throw new Error('fetch failed');
     const rows = await res.json();
@@ -205,7 +205,7 @@ function renderBranchTabsAndList() {
   // أسماء الفروع المتاحة في هذا التاب
   const branchNames = [...new Set(filteredIds.map(oid => groups[oid].branch))];
 
-  if (!currentBranchTab || !branchNames.includes(currentBranchTab)) {
+  if (!currentBranchTab || (currentBranchTab !== 'TOTAL' && !branchNames.includes(currentBranchTab))) {
     currentBranchTab = branchNames[0] || null;
   }
 
@@ -216,19 +216,55 @@ function renderBranchTabsAndList() {
     return;
   }
 
-  tabsBox.innerHTML = branchNames.map(bn => {
-    const idsForBranch = filteredIds.filter(oid => groups[oid].branch === bn);
-    const pendingCount = idsForBranch.reduce((sum, oid) => sum + groups[oid].items.filter(i => i.prep_status === 'not_started').length, 0);
-    return `<button class="branch-tab ${bn === currentBranchTab ? 'active' : ''}" data-branch="${esc(bn)}">
-      ${pendingCount > 0 ? `<span class="badge">${pendingCount}</span>` : ''}${esc(bn)}
-    </button>`;
-  }).join('');
+  const totalLabel = 'TOTAL';
+  tabsBox.innerHTML = '<button class="branch-tab total-tab ' + (currentBranchTab === totalLabel ? 'active' : '') + '" data-branch="' + totalLabel + '">📊 الإجمالي</button>' +
+    branchNames.map(bn => {
+      const idsForBranch = filteredIds.filter(oid => groups[oid].branch === bn);
+      const pendingCount = idsForBranch.reduce((sum, oid) => sum + groups[oid].items.filter(i => i.prep_status === 'not_started').length, 0);
+      return `<button class="branch-tab ${bn === currentBranchTab ? 'active' : ''}" data-branch="${esc(bn)}">
+        ${pendingCount > 0 ? `<span class="badge">${pendingCount}</span>` : ''}${esc(bn)}
+      </button>`;
+    }).join('');
   [...tabsBox.children].forEach(btn => {
     btn.onclick = () => { currentBranchTab = btn.getAttribute('data-branch'); renderBranchTabsAndList(); };
   });
 
+  if (currentBranchTab === totalLabel) {
+    renderTotalView(groups, filteredIds);
+    return;
+  }
   const idsThisBranch = filteredIds.filter(oid => groups[oid].branch === currentBranchTab);
   renderList(groups, idsThisBranch);
+}
+
+// عرض مجمّع لكل الأصناف عبر كل الفروع سوا — إجمالي المطلوب وإجمالي المُنتَج
+// الفعلي لنفس الصنف، بدل ما القسم يضطر يجمّعهم بنفسه من كل تاب فرع لوحده
+function renderTotalView(groups, ids) {
+  const list = document.getElementById('list');
+  const bySku = {};
+  ids.forEach(oid => {
+    groups[oid].items.forEach(item => {
+      if (!bySku[item.sku]) {
+        bySku[item.sku] = { name: item.product_name, unit: item.unit, requested: 0, produced: 0, branches: 0, allDone: true };
+      }
+      const agg = bySku[item.sku];
+      agg.requested += parseFloat(item.quantity) || 0;
+      agg.produced += parseFloat(item.produced_quantity) || 0;
+      agg.branches += 1;
+      if (item.prep_status === 'not_started') agg.allDone = false;
+    });
+  });
+  const rows = Object.values(bySku).sort((a, b) => b.requested - a.requested);
+  if (!rows.length) { list.innerHTML = `<div class="empty">لا توجد أصناف في هذا التاب حاليًا</div>`; return; }
+  list.innerHTML = '<div class="branch-block"><div class="branch-head"><span>📊 إجمالي كل الفروع</span></div>' +
+    rows.map(r => `
+      <div class="item-row">
+        <div class="item-info">
+          <div class="item-name">${esc(r.name)}</div>
+          <div class="item-qty">المطلوب: ${r.requested} ${esc(r.unit || '')} (من ${r.branches} فرع)</div>
+          ${r.allDone ? `<div class="item-meta">✔ تم إنتاج ${r.produced || r.requested} ${esc(r.unit || '')}</div>` : ''}
+        </div>
+      </div>`).join('') + '</div>';
 }
 
 function renderList(groups, ids) {
@@ -260,7 +296,7 @@ function renderList(groups, ids) {
         btns = `<div class="status-btns"><span class="status-btn shortage-done">⚠️ نقص مسجل</span></div>`;
       } else {
         btns = `<div class="status-btns">
-          <button class="status-btn pending" onclick="BARQ_DEPT.markStatus('${item.id}','done')">✅ تم التجهيز</button>
+          <button class="status-btn pending" onclick="BARQ_DEPT.markStatus('${item.id}','done',${parseFloat(item.quantity) || 0},'${esc(item.unit || '')}')">✅ تم التجهيز</button>
           <button class="status-btn shortage-btn" onclick="BARQ_DEPT.markStatus('${item.id}','shortage')">⚠️ الكمية ناقصة</button>
         </div>`;
       }
@@ -269,6 +305,7 @@ function renderList(groups, ids) {
           <div class="item-info">
             <div class="item-name">${esc(item.product_name)}</div>
             <div class="item-qty">${item.quantity} ${esc(item.unit || '')}</div>
+            ${isDone && item.produced_quantity != null ? `<div class="item-meta">✅ أُنتج فعليًا: ${item.produced_quantity} ${esc(item.unit || '')}</div>` : ''}
             ${(isDone || isShortage) && item.prep_updated_at ? `<div class="item-meta">✔ ${new Date(item.prep_updated_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div>` : ''}
             ${isShortage && item.shortage_note ? `<div class="shortage-note">📝 ${esc(item.shortage_note)}</div>` : ''}
           </div>
@@ -286,18 +323,24 @@ function renderList(groups, ids) {
   }).join('');
 }
 
-async function markStatus(itemId, status) {
+async function markStatus(itemId, status, requestedQty, unit) {
   if (status === 'shortage') {
     const note = prompt('ملاحظة عن النقص (اختياري):', '') || '';
     if (!confirm('تأكيد: الكمية دي فيها نقص؟')) return;
-    await updateItem(itemId, 'shortage', note);
+    await updateItem(itemId, 'shortage', note, null);
   } else {
-    if (!confirm('تأكيد: تم تجهيز هذا الصنف بالكامل؟')) return;
-    await updateItem(itemId, 'done', null);
+    // الكمية الفعلية المُنتَجة ممكن تختلف عن المطلوبة (أكتر أو أقل) — بنسجّلها
+    // زي ما هي من غير ما نمنع التسجيل، عشان مدير الإنتاج والمراحل اللي بعده
+    // يشوفوا الرقم الحقيقي مش المطلوب بس
+    const input = prompt('الكمية الفعلية اللي اتنتجت (' + (unit || '') + '):', String(requestedQty != null ? requestedQty : ''));
+    if (input === null) return;
+    const produced = parseFloat(input);
+    if (isNaN(produced)) { showToast('❌ اكتب رقم صحيح'); return; }
+    await updateItem(itemId, 'done', null, produced);
   }
 }
 
-async function updateItem(itemId, status, note) {
+async function updateItem(itemId, status, note, producedQuantity) {
   try {
     const body = {
       prep_status: status,
@@ -305,6 +348,7 @@ async function updateItem(itemId, status, note) {
       prep_updated_at: new Date().toISOString()
     };
     if (note !== null) body.shortage_note = note;
+    if (producedQuantity !== null && producedQuantity !== undefined) body.produced_quantity = producedQuantity;
     const res = await fetch(`${SB_URL}/rest/v1/branch_order_items?id=eq.${itemId}`, {
       method: 'PATCH',
       headers: { ...SB_HDR, 'Prefer': 'return=minimal' },
