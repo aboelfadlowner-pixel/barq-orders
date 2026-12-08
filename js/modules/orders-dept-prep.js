@@ -56,6 +56,118 @@ let currentBranchTab = null;   // اسم الفرع النشط حاليًا
 let currentSubTab = 'active';  // active | closed
 let cachedGroups = {};         // آخر بيانات محملة (لإعادة الرسم بدون فتش)
 
+/* ================= شيت المكونات (الروشتات) ================= */
+let currentView = 'orders';    // orders | recipe
+let recipeSkus = [];           // [{sku,name,unit,pending}] — منتجات القسم اللي ليها روشتة مسجلة
+let recipeLoaded = false;
+let recipeSearchTerm = '';
+
+function formatQty(q) {
+  const n = parseFloat(q);
+  if (isNaN(n)) return q;
+  return (Math.round(n * 1000) / 1000).toString();
+}
+
+// إجمالي الكمية المطلوبة (لسه مش "تم") لكل SKU عبر الطلبيات النشطة بس
+function computePendingBySku() {
+  const out = {};
+  Object.keys(cachedGroups).forEach(oid => {
+    const g = cachedGroups[oid];
+    if (isOrderClosed(g)) return;
+    g.items.forEach(it => {
+      if (it.prep_status === 'done') return;
+      out[it.sku] = (out[it.sku] || 0) + (parseFloat(it.quantity) || 0);
+    });
+  });
+  return out;
+}
+
+async function loadRecipeCatalog() {
+  const statusEl = document.getElementById('recipeStatus');
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/dc_inventory_item_ingredients?select=inventory_item_sku,inventory_item_name`, { headers: SB_HDR });
+    if (!res.ok) throw new Error('fetch failed');
+    const rows = await res.json();
+    const deptSkuSet = {};
+    Object.keys(SKU_MAP).forEach(sku => { if (deptOfSku(sku) === currentDept) deptSkuSet[sku] = true; });
+    const pendingBySku = computePendingBySku();
+    const seen = {};
+    recipeSkus = [];
+    rows.forEach(r => {
+      if (!deptSkuSet[r.inventory_item_sku] || seen[r.inventory_item_sku]) return;
+      seen[r.inventory_item_sku] = true;
+      recipeSkus.push({
+        sku: r.inventory_item_sku,
+        name: r.inventory_item_name,
+        unit: (SKU_MAP[r.inventory_item_sku] && SKU_MAP[r.inventory_item_sku].unit) || '',
+        pending: pendingBySku[r.inventory_item_sku] || 0
+      });
+    });
+    recipeSkus.sort((a, b) => (b.pending - a.pending) || a.name.localeCompare(b.name, 'ar'));
+    recipeLoaded = true;
+    if (statusEl) statusEl.textContent = recipeSkus.length + ' منتج';
+    renderRecipeGrid();
+  } catch (e) {
+    if (statusEl) statusEl.textContent = '⚠️ تعذر التحميل';
+  }
+}
+
+function renderRecipeGrid() {
+  const grid = document.getElementById('recipeGrid');
+  if (!grid) return;
+  const term = (recipeSearchTerm || '').toLowerCase();
+  const list = recipeSkus.filter(r => !term || r.name.toLowerCase().includes(term));
+  if (!list.length) { grid.innerHTML = `<div class="empty">${recipeSkus.length ? 'مفيش منتجات بالاسم ده' : 'مفيش منتجات ليها روشتة مسجلة في القسم ده لسه'}</div>`; return; }
+  grid.innerHTML = list.map(r => `
+    <button class="recipe-tile ${r.pending > 0 ? 'has-pending' : ''}" data-sku="${esc(r.sku)}" data-name="${esc(r.name)}">
+      ${r.pending > 0 ? `<span class="recipe-badge">مطلوب ${esc(formatQty(r.pending))} ${esc(r.unit || '')}</span>` : ''}
+      <span class="recipe-tile-name">${esc(r.name)}</span>
+    </button>`).join('');
+  grid.querySelectorAll('.recipe-tile').forEach(btn => {
+    btn.onclick = () => openRecipeModal(btn.dataset.sku, btn.dataset.name);
+  });
+}
+
+async function openRecipeModal(sku, name) {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'recipe-modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="recipe-modal">
+      <div class="recipe-modal-head"><b>${esc(name)}</b><button class="recipe-modal-close" id="rmClose">×</button></div>
+      <div class="recipe-modal-sub">الروشتة الثابتة (لكل كيلو/وحدة من المنتج)</div>
+      <div id="rmBody" class="recipe-modal-body"><div class="empty">⏳ جاري التحميل...</div></div>
+    </div>`;
+  document.body.appendChild(backdrop);
+  const close = () => backdrop.remove();
+  backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+  document.getElementById('rmClose').onclick = close;
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/dc_inventory_item_ingredients?select=ingredient_name,quantity,unit&inventory_item_sku=eq.${encodeURIComponent(sku)}&order=ingredient_name`, { headers: SB_HDR });
+    if (!res.ok) throw new Error('fetch failed');
+    const rows = await res.json();
+    const body = document.getElementById('rmBody');
+    if (!body) return;
+    if (!rows.length) { body.innerHTML = '<div class="empty">مفيش روشتة مسجلة للمنتج ده</div>'; return; }
+    body.innerHTML = '<ol class="recipe-ing-list">' + rows.map((r, i) => `
+      <li class="recipe-ing-row"><span class="recipe-ing-no">${i + 1}</span><span class="recipe-ing-name">${esc(r.ingredient_name)}</span><span class="recipe-ing-qty">${esc(formatQty(r.quantity))}<i>${esc(r.unit || '')}</i></span></li>`).join('') + '</ol>';
+  } catch (e) {
+    const body = document.getElementById('rmBody');
+    if (body) body.innerHTML = '<div class="empty">⚠️ تعذر تحميل الروشتة</div>';
+  }
+}
+
+function renderRecipeView() {
+  const body = document.getElementById('viewBody');
+  body.innerHTML = `
+    <div class="recipe-toolbar">
+      <input id="recipeSearch" class="recipe-search" type="search" placeholder="ابحث عن منتج...">
+      <span id="recipeStatus" class="recipe-status">جاري التحميل...</span>
+    </div>
+    <div class="recipe-grid" id="recipeGrid"></div>`;
+  document.getElementById('recipeSearch').oninput = e => { recipeSearchTerm = e.target.value.trim(); renderRecipeGrid(); };
+  if (recipeLoaded) { renderRecipeGrid(); } else { loadRecipeCatalog(); }
+}
+
 /* ================= شاشة الدخول ================= */
 function renderLogin(errMsg) {
   const app = document.getElementById('app');
@@ -120,16 +232,11 @@ function renderMain() {
     ${isForcedDept ? '' : `<div class="topbar topbar--slim">
       <button class="change-dept" id="changeDeptBtn">🔄 تغيير القسم</button>
     </div>`}
-    <div class="status-line">
-      <span id="lastUpdate">جاري التحميل...</span>
-      <span id="pendingCount"></span>
+    <div class="view-toggle">
+      <button class="view-btn ${currentView === 'orders' ? 'active' : ''}" id="viewOrdersBtn">📋 الطلبيات</button>
+      <button class="view-btn ${currentView === 'recipe' ? 'active' : ''}" id="viewRecipeBtn">📖 شيت المكونات</button>
     </div>
-    <div class="subtabs">
-      <button class="subtab-btn ${currentSubTab === 'active' ? 'active' : ''}" id="subActive">📋 الطلبيات النشطة</button>
-      <button class="subtab-btn ${currentSubTab === 'closed' ? 'active' : ''}" id="subClosed">✅ طلبيات مغلقة</button>
-    </div>
-    <div class="branch-tabs" id="branchTabs"></div>
-    <div id="list"></div>`;
+    <div id="viewBody"></div>`;
   if (!isForcedDept) {
     document.getElementById('changeDeptBtn').onclick = () => {
       sessionStorage.removeItem('barq_dept');
@@ -138,8 +245,25 @@ function renderMain() {
       renderLogin();
     };
   }
-  document.getElementById('subActive').onclick = () => switchSubTab('active');
-  document.getElementById('subClosed').onclick = () => switchSubTab('closed');
+  document.getElementById('viewOrdersBtn').onclick = () => { currentView = 'orders'; renderMain(); };
+  document.getElementById('viewRecipeBtn').onclick = () => { currentView = 'recipe'; renderMain(); };
+  if (currentView === 'recipe') {
+    renderRecipeView();
+  } else {
+    document.getElementById('viewBody').innerHTML = `
+      <div class="status-line">
+        <span id="lastUpdate">جاري التحميل...</span>
+        <span id="pendingCount"></span>
+      </div>
+      <div class="subtabs">
+        <button class="subtab-btn ${currentSubTab === 'active' ? 'active' : ''}" id="subActive">📋 الطلبيات النشطة</button>
+        <button class="subtab-btn ${currentSubTab === 'closed' ? 'active' : ''}" id="subClosed">✅ طلبيات مغلقة</button>
+      </div>
+      <div class="branch-tabs" id="branchTabs"></div>
+      <div id="list"></div>`;
+    document.getElementById('subActive').onclick = () => switchSubTab('active');
+    document.getElementById('subClosed').onclick = () => switchSubTab('closed');
+  }
   loadAndRender();
   pollTimer = setInterval(loadAndRender, 8000);
 }
@@ -177,12 +301,24 @@ async function loadAndRender() {
     });
     cachedGroups = groups;
 
-    renderBranchTabsAndList();
-    document.getElementById('lastUpdate').textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-    const remaining = myRows.filter(r => r.prep_status === 'not_started').length;
-    document.getElementById('pendingCount').textContent = remaining > 0 ? `متبقي ${remaining} صنف` : 'كل الأصناف اتحسمت ✅';
+    if (currentView === 'recipe') {
+      if (recipeLoaded) {
+        const pendingBySku = computePendingBySku();
+        recipeSkus.forEach(r => { r.pending = pendingBySku[r.sku] || 0; });
+        recipeSkus.sort((a, b) => (b.pending - a.pending) || a.name.localeCompare(b.name, 'ar'));
+        renderRecipeGrid();
+      }
+    } else {
+      renderBranchTabsAndList();
+      const lastUpdateEl = document.getElementById('lastUpdate');
+      if (lastUpdateEl) lastUpdateEl.textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      const remaining = myRows.filter(r => r.prep_status === 'not_started').length;
+      const pendingCountEl = document.getElementById('pendingCount');
+      if (pendingCountEl) pendingCountEl.textContent = remaining > 0 ? `متبقي ${remaining} صنف` : 'كل الأصناف اتحسمت ✅';
+    }
   } catch (e) {
-    document.getElementById('lastUpdate').textContent = '⚠️ تعذر التحديث - هيحاول تاني';
+    const lastUpdateEl = document.getElementById('lastUpdate');
+    if (lastUpdateEl) lastUpdateEl.textContent = '⚠️ تعذر التحديث - هيحاول تاني';
   }
 }
 
