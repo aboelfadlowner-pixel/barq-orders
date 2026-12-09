@@ -42,11 +42,6 @@ var BARQ_AUTH = (function () {
 
   var SESSION_KEY = 'barq_unified_session';
 
-  function findUser(username) {
-    return sb('app_users?username=eq.' + encodeURIComponent(username) + '&select=*')
-      .then(function (rows) { return (rows && rows[0]) || null; });
-  }
-
   // SHA-256 محلي — نسخة طبق الأصل من forou3.html (hashPassword/_sha256)
   function _sha256(ascii) {
     function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
@@ -147,45 +142,40 @@ var BARQ_AUTH = (function () {
   // بعض الأحداث) — بيسجل كل محاولة دخول (ناجحة أو فاشلة)، عشان لو حصل تسريب
   // بيانات نقدر نرجع نعرف مين دخل وامتى بالظبط. تسجيل بس، من غير ما يوقف
   // أي حاجة لو فشل (مفيش إنترنت مثلاً) — مش شرط لنجاح تسجيل الدخول نفسه.
-  function logAudit(action, who, detail) {
-    if (typeof sb !== 'function') return;
-    try {
-      sb('audit_log_v3', { method: 'POST', body: JSON.stringify({ action: action, who: who || '—', detail: detail || '' }) })
-        .catch(function () {});
-    } catch (e) {}
-  }
-
   // login بقت async (بترجع Promise) لأنها بقت بتقرا من Supabase مش من
   // localStorage محلي — أي حد بيستدعيها لازم يستنى النتيجة بـ .then()
   function login(username, password) {
     username = (username || '').trim();
-    return findUser(username).then(function (user) {
-      if (!user) { logAudit('login_failed', username, 'اسم مستخدم غير موجود'); return { ok: false, error: 'اسم المستخدم أو كلمة المرور غير صحيحة' }; }
-      if (!user.active) { logAudit('login_blocked', username, 'محاولة دخول لحساب موقوف'); return { ok: false, error: 'الحساب موقوف — تواصل مع مدير النظام' }; }
-      if (hashPassword(password) !== user.password_hash) { logAudit('login_failed', username, 'كلمة سر خاطئة'); return { ok: false, error: 'اسم المستخدم أو كلمة المرور غير صحيحة' }; }
-      var roleDef = ROLES[user.role];
-      if (!roleDef) return { ok: false, error: 'الدور المرتبط بالحساب غير معروف' };
-      currentUser = {
-        method: roleDef.method,
-        role: user.role,
-        label: user.label || roleDef.label,
-        icon: roleDef.icon,
-        username: user.username,
-        branch: user.branch
-      };
-      saveSession();
-      logAudit('login', user.username, roleDef.label + (user.branch ? ' — ' + user.branch : ''));
-      return { ok: true, user: currentUser };
-    }).catch(function (e) {
-      console.error(e);
-      return { ok: false, error: 'تعذر الاتصال بالسيرفر — تأكد من الإنترنت وحاول تاني' };
-    });
+    return sb('rpc/app_login', { method: 'POST', body: JSON.stringify({ p_username: username, p_password: password || '' }) })
+      .then(function (res) {
+        if (!res || !res.ok) return { ok: false, error: (res && res.error) || 'اسم المستخدم أو كلمة المرور غير صحيحة' };
+        var user = res.user;
+        var roleDef = ROLES[user.role];
+        if (!roleDef) return { ok: false, error: 'الدور المرتبط بالحساب غير معروف' };
+        currentUser = {
+          method: roleDef.method,
+          role: user.role,
+          label: user.label || roleDef.label,
+          icon: roleDef.icon,
+          username: user.username,
+          branch: user.branch,
+          token: res.token
+        };
+        saveSession();
+        return { ok: true, user: currentUser };
+      }).catch(function (e) {
+        console.error(e);
+        return { ok: false, error: 'تعذر الاتصال بالسيرفر — تأكد من الإنترنت وحاول تاني' };
+      });
   }
 
   // للتوافق مع أي كود قديم بيستدعيها بالاسم ده
   function loginWithPassword(username, password) { return login(username, password); }
 
   function logout() {
+    if (currentUser && currentUser.token) {
+      try { sb('rpc/app_logout', { method: 'POST', body: JSON.stringify({ p_token: currentUser.token }) }).catch(function () {}); } catch (e) {}
+    }
     currentUser = null;
     saveSession();
   }
@@ -213,8 +203,21 @@ var BARQ_AUTH = (function () {
   // ---------- إدارة المستخدمين (شاشة "المستخدمين والصلاحيات") ----------
   // الأربعة دول كلهم async دلوقتي (بيرجعوا Promise) — بيقروا/يكتبوا في
   // app_users مباشرة، فأي تعديل بيبان فورًا لأي جهاز تاني.
+  var NO_TOKEN = 'الجلسة قديمة — سجّل خروج وادخل تاني عشان تقدر تعدّل المستخدمين';
+  function tok() { return (currentUser && currentUser.token) || null; }
+  function rpc(name, args) {
+    return sb('rpc/' + name, { method: 'POST', body: JSON.stringify(args) });
+  }
+  function rpcErr(e) {
+    console.error(e);
+    var msg = String(e && e.message || '');
+    if (msg.indexOf('unauthorized') !== -1 || msg.indexOf('42501') !== -1) return { ok: false, error: NO_TOKEN };
+    return { ok: false, error: 'تعذر الحفظ — تأكد من الاتصال بالإنترنت' };
+  }
+
   function listUsers() {
-    return sb('app_users?select=username,role,label,branch,active,created_at&order=created_at.asc');
+    if (!tok()) return Promise.reject(new Error(NO_TOKEN));
+    return rpc('app_list_users', { p_token: tok() });
   }
 
   function addUser(data) {
@@ -222,52 +225,35 @@ var BARQ_AUTH = (function () {
     if (!username) return Promise.resolve({ ok: false, error: 'اسم المستخدم مطلوب' });
     if (!ROLES[data.role]) return Promise.resolve({ ok: false, error: 'دور غير معروف' });
     if (!data.password) return Promise.resolve({ ok: false, error: 'كلمة السر مطلوبة' });
-    return findUser(username).then(function (existing) {
-      if (existing) return { ok: false, error: 'اسم المستخدم ده موجود بالفعل' };
-      return sb('app_users', {
-        method: 'POST',
-        body: JSON.stringify({
-          username: username,
-          password_hash: hashPassword(data.password),
-          role: data.role,
-          label: data.label || null,
-          branch: data.branch || null,
-          active: true
-        })
-      }).then(function () { return { ok: true }; });
-    }).catch(function (e) {
-      console.error(e);
-      return { ok: false, error: 'تعذر الحفظ — تأكد من الاتصال بالإنترنت' };
-    });
+    if (!tok()) return Promise.resolve({ ok: false, error: NO_TOKEN });
+    return rpc('app_add_user', {
+      p_token: tok(), p_username: username, p_password: data.password,
+      p_role: data.role, p_label: data.label || null, p_branch: data.branch || null
+    }).catch(rpcErr);
   }
 
   function updateUser(username, changes) {
     if (!ROLES[changes.role] && changes.role) return Promise.resolve({ ok: false, error: 'دور غير معروف' });
+    if (!tok()) return Promise.resolve({ ok: false, error: NO_TOKEN });
+    // تعديل المستخدم لنفسه (الاسم الظاهر/الباسورد) — مسموح لأي دور
+    if (currentUser && currentUser.username === username && !changes.role && typeof changes.active !== 'boolean' && changes.branch === undefined) {
+      return rpc('app_update_self', { p_token: tok(), p_label: changes.label || '', p_password: changes.password || '' }).catch(rpcErr);
+    }
     var patch = {};
     if (changes.role) patch.role = changes.role;
     if (typeof changes.active === 'boolean') patch.active = changes.active;
-    if (changes.label !== undefined) patch.label = changes.label || null;
-    if (changes.branch !== undefined) patch.branch = changes.branch || null;
-    if (changes.password) patch.password_hash = hashPassword(changes.password);
-    patch.updated_at = new Date().toISOString();
-    return sb('app_users?username=eq.' + encodeURIComponent(username), { method: 'PATCH', body: JSON.stringify(patch) })
-      .then(function () { return { ok: true }; })
-      .catch(function (e) {
-        console.error(e);
-        return { ok: false, error: 'تعذر الحفظ — تأكد من الاتصال بالإنترنت' };
-      });
+    if (changes.label !== undefined) patch.label = changes.label || '';
+    if (changes.branch !== undefined) patch.branch = changes.branch || '';
+    if (changes.password) patch.password = changes.password;
+    return rpc('app_update_user', { p_token: tok(), p_username: username, p_changes: patch }).catch(rpcErr);
   }
 
   function deleteUser(username) {
     if (currentUser && currentUser.username === username) {
       return Promise.resolve({ ok: false, error: 'مينفعش تمسح الحساب اللي داخل بيه دلوقتي' });
     }
-    return sb('app_users?username=eq.' + encodeURIComponent(username), { method: 'DELETE' })
-      .then(function () { return { ok: true }; })
-      .catch(function (e) {
-        console.error(e);
-        return { ok: false, error: 'تعذر الحذف — تأكد من الاتصال بالإنترنت' };
-      });
+    if (!tok()) return Promise.resolve({ ok: false, error: NO_TOKEN });
+    return rpc('app_delete_user', { p_token: tok(), p_username: username }).catch(rpcErr);
   }
 
   function rolesList() {
