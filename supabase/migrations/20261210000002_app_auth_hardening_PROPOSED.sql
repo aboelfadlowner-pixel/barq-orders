@@ -11,9 +11,15 @@
 --  3) app_update_self: تغيير كلمة السر بيلغي كل الجلسات التانية (ويسيب الحالية).
 --  4) update/delete: مطابقة اسم المستخدم بدون حساسية لحالة الأحرف (زي login).
 --  5) app_login: تنظيف محاولات الدخول الأقدم من يوم (الجدول مكانش بيتنضف لأسماء مش موجودة).
+--  6) _app_valid_role: شلنا 'deptprep' (دور قديم اتقسم لأربعة deptprep_*؛ مفيش له قسم في الواجهة).
+--     مفيش أي تأثير على الصف الموجود — بس يمنع إنشاء حسابات جديدة بالدور ده.
 -- صلاحية إنشاء/تعديل/منح الأدوار (بما فيها ceo و admin): admin فقط — بتتفرض في
 -- _app_admin جوه كل دالة كتابة. ceo ملوش أي RPC إدارة مستخدمين.
 -- ============================================================================
+
+create or replace function public._app_valid_role(p text) returns boolean
+ language sql immutable
+as $function$ select p = any(array['admin','manager','staff','receiving','pricing','finance','finmgr','purchmgr','ceo','stockcount','shelfcheck','marketing','deptprep_vip','deptprep_masnaat','deptprep_lahom','deptprep_mo3mal']) $function$;
 
 create or replace function public._app_admin(p_token text) returns text
  language plpgsql security definer set search_path to 'public','extensions','pg_temp'

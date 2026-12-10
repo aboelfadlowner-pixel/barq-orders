@@ -116,6 +116,7 @@ has "bad token gets 'unauthorized'" "$(as anon "select * from app_list_users('zz
 has "add ceo weak password rejected" "$(as anon "select app_add_user('$ADMTOK','ceo2','1234','ceo',null,null)")" '10 حروف'
 has "add admin weak password rejected" "$(as anon "select app_add_user('$ADMTOK','adm2','short','admin',null,null)")" '10 حروف'
 has "add ceo strong password ok" "$(as anon "select app_add_user('$ADMTOK','ceo2','Str0ng-CEO-pass','ceo',null,null)")" '"ok": true'
+has "legacy role deptprep rejected after v2" "$(as anon "select app_add_user('$ADMTOK','dp','1234','deptprep',null,null)")" 'دور غير معروف'
 has "PIN role with 4 digits ok" "$(as anon "select app_add_user('$ADMTOK','pin2','1234','stockcount',null,null)")" '"ok": true'
 has "promote to ceo without password rejected" "$(as anon "select app_update_user('$ADMTOK','mgr1','{\"role\":\"ceo\"}')")" 'كلمة سر جديدة قوية'
 has "promote with weak password rejected" "$(as anon "select app_update_user('$ADMTOK','mgr1','{\"role\":\"admin\",\"password\":\"1234\"}')")" '10 حروف'

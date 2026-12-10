@@ -52,8 +52,8 @@
 
 ## 6) كود `orders.js` القديم (حساب admin ثابت)
 **النتيجة: بيتحمّل فعلًا** (`index.html:39 <script src="js/modules/orders.js">`) — مش ميت.
-- فيه `ADMIN_CREDENTIALS` (username `admin`، هاش = SHA-256 لـ"123") و`DEFAULT_USERS` (ainshams/smalhy بنفس الهاش) و`doLogin()` بشاشة دخول خاصة بالموديول (`orders.js:443`, `:834`).
-- بيظهر لما `syncFromShellAuth()` ما يلاقيش مطابقة للمستخدم (أي مدير فرع غير ainshams/smalhy مثلًا) → المستخدم يشوف شاشة دخول الموديول ويقدر يدخل `admin/123` ويبقى أدمن جوه الموديول (صلاحيات واجهة: `admin_settings`, `manage_users` الداخلية…).
+- فيه `ADMIN_CREDENTIALS` (username `admin`، هاش = SHA-256 لـ"1234") و`DEFAULT_USERS` (ainshams/smalhy بنفس الهاش) و`doLogin()` بشاشة دخول خاصة بالموديول (`orders.js:443`, `:834`).
+- بيظهر لما `syncFromShellAuth()` ما يلاقيش مطابقة للمستخدم (أي مدير فرع غير ainshams/smalhy مثلًا) → المستخدم يشوف شاشة دخول الموديول ويقدر يدخل `admin/1234` ويبقى أدمن جوه الموديول (صلاحيات واجهة: `admin_settings`, `manage_users` الداخلية…).
 - ده **مش جزء من PR #1** (فيه بس `auth.js`) ومحتاج PR مستقل: حذف `ADMIN_CREDENTIALS/DEFAULT_USERS/doLogin/findUser` وجعل المستخدم الحالي للموديول مأخوذ من `BARQ_AUTH.getCurrentUser()` فقط. لحد ما يتعمل: **مخاطرة متبقية**.
 - `forou3-test.html` (صفحة مستقلة) فيها نفس الحساب الثابت وغير مربوطة من `index.html`، لكنها لو الريبو منشور على Pages بتبقى متاحة بالرابط المباشر → توصية: حذفها أو منع نشرها.
 
