@@ -129,4 +129,20 @@ has "last-admin protection still on" "$(as anon "select app_update_user('$ADMTOK
 sq "insert into app_login_attempts(username,ok,at) values ('ghost',false, now()-interval '3 days')" >/dev/null
 as anon "select app_login('admin','AdminPass-12345')" >/dev/null
 ok "old attempts purged on login" "$(sq "select count(*) from app_login_attempts where username='ghost'")" 0
+
+echo "== G) بروفة إنشاء CEO + أدمن احتياطي ثم تعطيل حسابات التجربة (على قاعدة محلية فقط)"
+OUT=$(as anon "select app_login('admin','AdminPass-12345')"); ADMTOK=$(j "$OUT" "['token']")
+has "G1 create real CEO" "$(as anon "select app_add_user('$ADMTOK','ceo-real','Real-CEO-Pass-2026','ceo','المدير التنفيذي',null)")" '"ok": true'
+has "G2 create backup admin" "$(as anon "select app_add_user('$ADMTOK','admin-backup','Backup-Admin-Pass-2026','admin','أدمن احتياطي',null)")" '"ok": true'
+OUT=$(as anon "select app_login('ceo-real','Real-CEO-Pass-2026')"); CEOTOK=$(j "$OUT" "['token']"); has "G3 CEO logs in" "$OUT" '"ok": true'
+OUT=$(as anon "select app_login('admin-backup','Backup-Admin-Pass-2026')"); BKTOK=$(j "$OUT" "['token']"); has "G4 backup admin logs in" "$OUT" '"ok": true'
+has "G5 CEO cannot manage users" "$(as anon "select * from app_list_users('$CEOTOK')")" 'forbidden'
+has "G6 backup admin can manage users" "$(as anon "select count(*) from app_list_users('$BKTOK')")" '[0-9]'
+has "G7 disable test CEO account" "$(as anon "select app_update_user('$BKTOK','ceo1','{\"active\":false}')")" '"ok": true'
+has "G8 disabled account cannot login" "$(as anon "select app_login('ceo1','1234')")" 'موقوف'
+has "G9 disable original admin (backup exists)" "$(as anon "select app_update_user('$BKTOK','admin','{\"active\":false}')")" '"ok": true'
+has "G10 last active admin protected" "$(as anon "select app_update_user('$BKTOK','admin-backup','{\"active\":false}')")" 'أدمن واحد'
+has "G11 real CEO + backup still login" "$(as anon "select app_login('ceo-real','Real-CEO-Pass-2026')" | grep -c '"ok": true')" 1
+has "G12 recovery: backup re-enables original admin" "$(as anon "select app_update_user('$BKTOK','admin','{\"active\":true}')")" '"ok": true'
+has "G13 audit trail has user_added x2" "$(sq "select count(*) from audit_log_v3 where action='user_added' and detail like '%ceo-real%' or action='user_added' and detail like '%admin-backup%'")" 2
 echo; echo "RESULT: PASS=$PASS FAIL=$FAIL"
