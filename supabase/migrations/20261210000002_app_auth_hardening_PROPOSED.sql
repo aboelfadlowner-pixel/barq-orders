@@ -11,6 +11,7 @@
 --  3) app_update_self: تغيير كلمة السر بيلغي كل الجلسات التانية (ويسيب الحالية).
 --  4) update/delete: مطابقة اسم المستخدم بدون حساسية لحالة الأحرف (زي login).
 --  5) app_login: تنظيف محاولات الدخول الأقدم من يوم (الجدول مكانش بيتنضف لأسماء مش موجودة).
+--  7) حماية السباق: تعطيل/حذف/تخفيض أدمن بيتسلسل عبر advisory lock، فمستحيل أدمنين يعطّلوا بعض مع بعض ويفضل صفر أدمن.
 --  6) _app_valid_role: شلنا 'deptprep' (دور قديم اتقسم لأربعة deptprep_*؛ مفيش له قسم في الواجهة).
 --     مفيش أي تأثير على الصف الموجود — بس يمنع إنشاء حسابات جديدة بالدور ده.
 -- صلاحية إنشاء/تعديل/منح الأدوار (بما فيها ceo و admin): admin فقط — بتتفرض في
@@ -128,6 +129,7 @@ create or replace function public.app_update_user(p_token text, p_username text,
 as $function$
 declare v_admin text := _app_admin(p_token); t app_users; v_admins int; v_new_role text; v_err text;
 begin
+  perform pg_advisory_xact_lock(hashtext('app_users_admin_guard'));   -- (7) يمنع سباق أدمنين بيعطّلوا بعض في نفس اللحظة
   select * into t from app_users where lower(username) = lower(btrim(coalesce(p_username,''))) limit 1;   -- (4)
   if t.username is null then return jsonb_build_object('ok',false,'error','المستخدم غير موجود'); end if;
   if p_changes ? 'role' and not _app_valid_role(p_changes->>'role') then
@@ -166,6 +168,7 @@ create or replace function public.app_delete_user(p_token text, p_username text)
 as $function$
 declare v_admin text := _app_admin(p_token); t app_users; v_admins int;
 begin
+  perform pg_advisory_xact_lock(hashtext('app_users_admin_guard'));   -- (7) يمنع سباق أدمنين بيعطّلوا بعض في نفس اللحظة
   select * into t from app_users where lower(username) = lower(btrim(coalesce(p_username,''))) limit 1;   -- (4)
   if t.username is null then return jsonb_build_object('ok',false,'error','المستخدم غير موجود'); end if;
   if t.username = v_admin then return jsonb_build_object('ok',false,'error','مينفعش تمسح الحساب اللي داخل بيه دلوقتي'); end if;

@@ -21,8 +21,8 @@ begin
    where p.pronamespace = 'public'::regnamespace and p.prosecdef
      and p.proname in ('app_login','app_logout','app_list_users','app_add_user','app_update_user','app_update_self','app_delete_user');
   if n <> 7 then raise exception 'ABORT: expected 7 SECURITY DEFINER app_* functions, found %', n; end if;
-  if not exists (select 1 from app_users where role = 'admin' and active) then
-    raise exception 'ABORT: no active admin in app_users — لازم يبقى فيه أدمن شغال قبل القفل';
+  if (select count(*) from app_users where role = 'admin' and active) < 2 then
+    raise exception 'ABORT: لازم يبقى فيه أدمنين شغالين على الأقل (الأصلي + الاحتياطي) قبل القفل';
   end if;
 end $$;
 

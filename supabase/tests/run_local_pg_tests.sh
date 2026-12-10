@@ -80,6 +80,9 @@ has "disabled account cannot login" "$(as anon "select app_login('mgr1','1234')"
 sq "update app_users set active=true where username='mgr1'" >/dev/null
 
 echo "== D) lock script"
+psql $S -d t -v ON_ERROR_STOP=1 -q -f $R/ops/lock_app_users_anon.sql >/dev/null 2>&1; ok "D0 lock ABORTS with a single active admin" "$([ $? -ne 0 ] && echo aborted || echo ran)" aborted
+ok "D0b ...and nothing changed (policies intact)" "$(sq "select count(*) from pg_policy where polrelid='app_users'::regclass")" 4
+sq "insert into app_users(username,password_hash,role) values ('admin2',encode(extensions.digest('Backup-Admin-Pass-1','sha256'),'hex'),'admin')" >/dev/null
 psql $S -d t -v ON_ERROR_STOP=1 -q -f $R/ops/lock_app_users_anon.sql >/dev/null 2>&1; ok "lock script exit" $? 0
 for r in anon authenticated; do
  has "$r SELECT denied"   "$(as $r "select * from app_users")" 'permission denied'
@@ -92,21 +95,24 @@ ok "policies removed" "$(sq "select count(*) from pg_policy where polrelid='app_
 ok "RLS still enabled" "$(sq "select relrowsecurity from pg_class where oid='app_users'::regclass")" t
 ok "service_role still has access" "$(sq "select has_table_privilege('service_role','app_users','select,insert,update,delete')")" t
 OUT=$(as anon "select app_login('admin','AdminPass-12345')"); ADMTOK=$(j "$OUT" "['token']"); ok "login still works AFTER lock" "${#ADMTOK}" 64
-has "list_users still works AFTER lock" "$(as anon "select count(*) from app_list_users('$ADMTOK')")" 4
+has "list_users still works AFTER lock" "$(as anon "select count(*) from app_list_users('$ADMTOK')")" 5
 has "add_user still works AFTER lock" "$(as anon "select app_add_user('$ADMTOK','after','pw1234','staff',null,null)")" '"ok": true'
 has "audit rows written by RPCs" "$(sq "select count(*)>0 from audit_log_v3 where action in ('login','user_added')")" t
-echo "  -- abort path: no active admin"
+echo "  -- abort path: no active admin (and <2)"
 sq "update app_users set active=false where role='admin'" >/dev/null
-psql $S -d t -q -f $R/ops/lock_app_users_anon.sql 2>&1 | grep -q "ABORT: no active admin"; ok "lock aborts with no admin" $? 0
+psql $S -d t -q -f $R/ops/lock_app_users_anon.sql 2>&1 | grep -q "ABORT: "; ok "lock aborts with no admin" $? 0
 sq "update app_users set active=true where role='admin'" >/dev/null
+sq "delete from app_users where username='admin2'" >/dev/null   # رجوع لأدمن واحد لباقي الاختبارات
 
 echo "== E) rollback (⚠️ يعيد الفتح)"
 psql $S -d t -v ON_ERROR_STOP=1 -q -f $R/ops/rollback_lock_app_users_anon.sql >/dev/null 2>&1; ok "rollback exit" $? 0
 ok "after rollback anon can read again" "$(as anon "select count(*)>0 from app_users")" t
 ok "rollback restored 4 policies" "$(sq "select count(*) from pg_policy where polrelid='app_users'::regclass")" 4
 ok "rollback grants = original 7 privs" "$(sq "select count(*) from information_schema.role_table_grants where table_name='app_users' and grantee='anon'")" 7
+sq "insert into app_users(username,password_hash,role) values ('admin2',encode(extensions.digest('Backup-Admin-Pass-1','sha256'),'hex'),'admin')" >/dev/null
 psql $S -d t -v ON_ERROR_STOP=1 -q -f $R/ops/lock_app_users_anon.sql >/dev/null 2>&1; ok "re-lock after rollback" "$(as anon "select * from app_users" | grep -c 'permission denied')" 1
 
+sq "delete from app_users where username='admin2'" >/dev/null
 echo "== F) hardening v2"
 psql $S -d t -v ON_ERROR_STOP=1 -q -f $R/migrations/20261210000002_app_auth_hardening_PROPOSED.sql >/dev/null 2>&1; ok "v2 applies" $? 0
 OUT=$(as anon "select app_login('admin','AdminPass-12345')"); ADMTOK=$(j "$OUT" "['token']")
@@ -145,4 +151,12 @@ has "G10 last active admin protected" "$(as anon "select app_update_user('$BKTOK
 has "G11 real CEO + backup still login" "$(as anon "select app_login('ceo-real','Real-CEO-Pass-2026')" | grep -c '"ok": true')" 1
 has "G12 recovery: backup re-enables original admin" "$(as anon "select app_update_user('$BKTOK','admin','{\"active\":true}')")" '"ok": true'
 has "G13 audit trail has user_added x2" "$(sq "select count(*) from audit_log_v3 where action='user_added' and detail like '%ceo-real%' or action='user_added' and detail like '%admin-backup%'")" 2
+
+echo "== H) سباق أدمنين بيعطّلوا بعض (concurrency)"
+sq "delete from app_sessions; delete from app_login_attempts; insert into app_users(username,password_hash,role) values ('ra1',_app_sha256('Strong-Pass-AAAA'),'admin'),('ra2',_app_sha256('Strong-Pass-BBBB'),'admin')" >/dev/null
+sq "update app_users set active=false where role='admin' and username not in ('ra1','ra2')" >/dev/null
+RA=$(j "$(as anon "select app_login('ra1','Strong-Pass-AAAA')")" "['token']"); RB=$(j "$(as anon "select app_login('ra2','Strong-Pass-BBBB')")" "['token']")
+(psql $S -d t -At -c "begin; select app_update_user('$RA','ra2','{\"active\":false}'); select pg_sleep(2); commit;" >/dev/null 2>&1 &)
+sleep 0.7; psql $S -d t -At -c "select app_update_user('$RB','ra1','{\"active\":false}')" >/dev/null 2>&1; sleep 2.5
+ok "H1 never zero active admins after concurrent disable" "$(sq "select count(*)>=1 from app_users where role='admin' and active")" t
 echo; echo "RESULT: PASS=$PASS FAIL=$FAIL"
