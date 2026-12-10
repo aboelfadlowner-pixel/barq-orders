@@ -186,6 +186,13 @@ var BARQ_ACCESS = (function () {
     formError = '';
     users = [];
     container.innerHTML = '<div class="al-mod"><div id="access-root"></div></div>';
+    // إدارة المستخدمين للأدمن فقط — ده فلتر واجهة، والـDB بيرفض أي طلب من غير أدمن
+    if (!(window.BARQ_AUTH && BARQ_AUTH.canManageUsers && BARQ_AUTH.canManageUsers())) {
+      var u = BARQ_AUTH.getCurrentUser();
+      document.getElementById('access-root').innerHTML = '<div class="al-empty">' +
+        ((u && u.role === 'admin') ? 'الجلسة قديمة — سجّل خروج وادخل تاني عشان تقدر تدير المستخدمين' : '⛔ مفيش صلاحية — إدارة المستخدمين للمدير العام فقط') + '</div>';
+      return;
+    }
     loadUsers();
   }
 

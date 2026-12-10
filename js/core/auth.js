@@ -23,7 +23,7 @@ var BARQ_AUTH = (function () {
     finance:   { label: 'أمين الخزينة',                 icon: '🏦', method: 'pin', sections: ['finance'] },
     finmgr:    { label: 'مدير المالية',                 icon: '📊', method: 'pin', sections: ['finance'] },
     purchmgr:  { label: 'مدير قسم المشتريات',            icon: '📦', method: 'pin', sections: ['purchasing'] },
-    ceo:       { label: 'رئيس مجلس الإدارة',             icon: '👔', method: 'pin', sections: ['orders','inventory','purchasing','pricing','receiving','finance','stocktake','marketing','reports','decision-kitchen','market-products','addons','access-list','support-admin'] },
+    ceo:       { label: 'رئيس مجلس الإدارة',             icon: '👔', method: 'pin', sections: ['orders','inventory','purchasing','pricing','receiving','finance','stocktake','marketing','reports','decision-kitchen','market-products','addons','support-admin'] },
     // يوزرات مستقلة لكل وضع جوه "استلام وجرد" — كل واحد بيفتحله وضعه بس، من
     // غير شاشة اختيار ومن غير ما يشوف الأوضاع التانية خالص
     stockcount: { label: 'الجرد',                        icon: '🔢', method: 'pin', sections: ['stocktake'] },
@@ -211,6 +211,7 @@ var BARQ_AUTH = (function () {
   function rpcErr(e) {
     console.error(e);
     var msg = String(e && e.message || '');
+    if (msg.indexOf('forbidden') !== -1) return { ok: false, error: 'مفيش صلاحية — إدارة المستخدمين للمدير العام (admin) فقط' };
     if (msg.indexOf('unauthorized') !== -1 || msg.indexOf('42501') !== -1) return { ok: false, error: NO_TOKEN };
     return { ok: false, error: 'تعذر الحفظ — تأكد من الاتصال بالإنترنت' };
   }
@@ -256,6 +257,9 @@ var BARQ_AUTH = (function () {
     return rpc('app_delete_user', { p_token: tok(), p_username: username }).catch(rpcErr);
   }
 
+  // لإخفاء/إظهار الواجهة بس — الحماية الفعلية جوه كل RPC في الـDB (_app_admin)
+  function canManageUsers() { return !!(currentUser && currentUser.role === 'admin' && currentUser.token); }
+
   function rolesList() {
     return Object.keys(ROLES).map(function (k) {
       return { key: k, label: ROLES[k].label, icon: ROLES[k].icon };
@@ -271,6 +275,7 @@ var BARQ_AUTH = (function () {
     logout: logout,
     can: can,
     allowedSections: allowedSections,
+    canManageUsers: canManageUsers,
     listUsers: listUsers,
     addUser: addUser,
     updateUser: updateUser,
