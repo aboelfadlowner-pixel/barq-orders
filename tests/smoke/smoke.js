@@ -17,6 +17,11 @@ const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const ROOT = path.resolve(arg('--root', path.join(__dirname, '..', '..')));
 const OUT = arg('--out', null);
 const INDEX = 'file://' + path.join(ROOT, 'index.html');
+// حماية: الـharness بيفتح ملفات محلية فقط (file://) — مفيش خيار لفتح موقع حي.
+if (!INDEX.startsWith('file://') || !fs.existsSync(path.join(ROOT, 'index.html'))) { console.error('REFUSING: root must be a local folder containing index.html'); process.exit(3); }
+// Fail-closed على مستوى المتصفح: أي اسم host (غير localhost) مش بيتحل أصلاً، ومفيش proxy — يعني حتى لو الاعتراض (route) فشل
+// مفيش أي طلب يقدر يوصل لأي سيرفر (Supabase أو غيره). الـpreflight تحت بيثبت ده في كل تشغيل.
+const SAFE_ARGS = ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost', '--proxy-server=direct://', '--proxy-bypass-list=*', '--disable-background-networking'];
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 const ADMIN_SESSION = { method: 'pin', role: 'admin', label: 'smoke-admin', icon: '👑', username: 'smoke-admin', branch: 'الإدارة', token: 'smoke-token-not-real' };
@@ -25,10 +30,13 @@ function gitInfo() {
   try { return { sha: cp.execSync('git rev-parse HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(), branch: cp.execSync('git rev-parse --abbrev-ref HEAD', { cwd: ROOT, encoding: 'utf8' }).trim() }; } catch (e) { return null; }
 }
 
+const routed = new WeakSet();
 function attach(page, bag) {
+  const ctx = page.context();
+  if (!routed.has(ctx)) { routed.add(ctx); ctx.routeWebSocket(/.*/, (ws) => { bag.blockedWs = (bag.blockedWs || []); bag.blockedWs.push(ws.url()); ws.close(); }); }
   page.on('pageerror', (e) => bag.pageErrors.push(String(e && e.message || e).slice(0, 300)));
   page.on('console', (m) => { if (m.type() === 'error') bag.consoleErrors.push(m.text().slice(0, 300)); });
-  page.route(/^https?:\/\//, (r) => {
+  page.context().route(/^(https?|wss?|ftp):\/\//, (r) => {
     const q = r.request(), u = q.url(), m = q.method();
     if (/supabase\.co/.test(u)) {
       if (m !== 'GET' && m !== 'HEAD' && m !== 'OPTIONS') { bag.blockedWrites.push(m + ' ' + ((u.split('/rest/v1/')[1] || '').split('?')[0] || '(root)')); return r.fulfill({ status: 201, contentType: 'application/json', body: '[]' }); }
@@ -43,13 +51,28 @@ function attach(page, bag) {
   page.on('requestfailed', (q) => { if (q.url().startsWith('file://')) bag.missingFiles.push(q.url().replace('file://' + ROOT + '/', '')); });
   page.on('response', (r) => { if (r.url().startsWith('file://') && r.status() >= 400) bag.missingFiles.push(r.url().replace('file://' + ROOT + '/', '')); });
 }
-const newBag = () => ({ pageErrors: [], consoleErrors: [], missingFiles: [], blockedWrites: [], reads: [], stubbedExternal: [] });
+const newBag = () => ({ blockedWs: [], pageErrors: [], consoleErrors: [], missingFiles: [], blockedWrites: [], reads: [], stubbedExternal: [] });
 const uniq = (a) => [...new Set(a)].sort();
-const summ = (b) => ({ pageErrors: b.pageErrors.length, consoleErrors: b.consoleErrors.length, missingFiles: uniq(b.missingFiles), blockedWrites: b.blockedWrites.length, blockedWriteSamples: uniq(b.blockedWrites).slice(0, 8), pageErrorSamples: uniq(b.pageErrors).slice(0, 5), consoleErrorSamples: uniq(b.consoleErrors).slice(0, 5) });
+const summ = (b) => ({ pageErrors: b.pageErrors.length, consoleErrors: b.consoleErrors.length, missingFiles: uniq(b.missingFiles), blockedWebSockets: (b.blockedWs || []).length, blockedWrites: b.blockedWrites.length, blockedWriteSamples: uniq(b.blockedWrites).slice(0, 8), pageErrorSamples: uniq(b.pageErrors).slice(0, 5), consoleErrorSamples: uniq(b.consoleErrors).slice(0, 5) });
 
 (async () => {
-  const browser = await chromium.launch();
-  const res = { schema: 1, git: gitInfo(), generatedBy: 'tests/smoke/smoke.js', env: { node: process.version, playwright: require('playwright/package.json').version } };
+  const res = { schema: 1, git: gitInfo(), generatedBy: 'tests/smoke/smoke.js', env: { node: process.version, playwright: require('playwright/package.json').version },
+    scope: { realAuthenticationTested: false, serverSidePermissionsTested: false, sessionInjectedIntoLocalStorage: true, realDataTested: false, networkEgress: 'none (fail-closed + intercepted)' } };
+  const browser = await chromium.launch({ args: SAFE_ARGS });
+  // ---------- preflight: إثبات عدم وجود خروج للشبكة (يفشل التشغيل بالكامل لو الإثبات فشل) ----------
+  {
+    const pc = await browser.newContext(); const pp = await pc.newPage(); await pp.goto('about:blank');   // سياق من غير أي route
+    const probe = await pp.evaluate(async () => {
+      const r = {};
+      try { await fetch('https://example.com/', { mode: 'no-cors' }); r.fetch = 'REACHED'; } catch (e) { r.fetch = 'blocked'; }
+      try { await fetch('https://example.com/', { method: 'POST', body: 'x', mode: 'no-cors' }); r.post = 'REACHED'; } catch (e) { r.post = 'blocked'; }
+      r.ws = await new Promise((res) => { try { const w = new WebSocket('wss://example.com/'); w.onopen = () => res('REACHED'); w.onerror = () => res('blocked'); setTimeout(() => res('blocked'), 4000); } catch (e) { res('blocked'); } });
+      return r;
+    });
+    await pc.close();
+    if (probe.fetch !== 'blocked' || probe.post !== 'blocked' || probe.ws !== 'blocked') { console.error('ABORT: network egress is NOT blocked at browser level:', JSON.stringify(probe)); await browser.close(); process.exit(3); }
+    res.egressPreflight = { unroutedFetch: probe.fetch, unroutedPost: probe.post, unroutedWebSocket: probe.ws, hostResolverRule: 'MAP * ~NOTFOUND, EXCLUDE localhost' };
+  }
 
   // ---------- 1) ملفات index.html ومحتواها ----------
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
