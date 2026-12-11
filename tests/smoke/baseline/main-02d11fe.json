@@ -1,0 +1,2120 @@
+{
+ "schema": 1,
+ "git": {
+  "sha": "02d11fe9d947435277763b3a6bccb31f9d688754",
+  "branch": "HEAD"
+ },
+ "generatedBy": "tests/smoke/smoke.js",
+ "env": {
+  "node": "v22.23.5",
+  "playwright": "1.63.0"
+ },
+ "scope": {
+  "realAuthenticationTested": false,
+  "serverSidePermissionsTested": false,
+  "sessionInjectedIntoLocalStorage": true,
+  "realDataTested": false,
+  "networkEgress": "none (fail-closed + intercepted)"
+ },
+ "egressPreflight": {
+  "unroutedFetch": "blocked",
+  "unroutedPost": "blocked",
+  "unroutedWebSocket": "blocked",
+  "hostResolverRule": "MAP * ~NOTFOUND, EXCLUDE localhost"
+ },
+ "index": {
+  "scripts": [
+   {
+    "file": "js/core/supabase-client.js",
+    "bytes": 2462,
+    "sha256": "4b5d73ebe1e67f2b"
+   },
+   {
+    "file": "js/core/auth.js",
+    "bytes": 15629,
+    "sha256": "202788be212aea3c"
+   },
+   {
+    "file": "js/core/sidebar.js",
+    "bytes": 27330,
+    "sha256": "1ffca9735d200f8d"
+   },
+   {
+    "file": "js/vendor/jsbarcode.min.js",
+    "bytes": 66420,
+    "sha256": "e11355f2e9f644d1"
+   },
+   {
+    "file": "js/vendor/papaparse.min.js",
+    "bytes": 19476,
+    "sha256": "ac889c7a0c70f5bd"
+   },
+   {
+    "file": "js/vendor/xlsx.full.min.js",
+    "bytes": 881727,
+    "sha256": "c9506197caf809a0"
+   },
+   {
+    "file": "js/modules/barcode-print.js",
+    "bytes": 101491,
+    "sha256": "2ae2b3f75d9aa36f"
+   },
+   {
+    "file": "js/modules/orders.js",
+    "bytes": 519880,
+    "sha256": "f8f295f1f9520d84"
+   },
+   {
+    "file": "js/modules/orders-factory.js",
+    "bytes": 411678,
+    "sha256": "c5d3861981f4a93d"
+   },
+   {
+    "file": "js/modules/orders-dept-prep.js",
+    "bytes": 249773,
+    "sha256": "390025d8daf5106b"
+   },
+   {
+    "file": "js/modules/purchasing-inventory.js",
+    "bytes": 151215,
+    "sha256": "ab9d7e1b2a93f2d7"
+   },
+   {
+    "file": "js/modules/pricing-finance.js",
+    "bytes": 308360,
+    "sha256": "9bc10940bdc22ff2"
+   },
+   {
+    "file": "js/modules/receiving-stocktake.js",
+    "bytes": 272074,
+    "sha256": "268bfdd566fda484"
+   },
+   {
+    "file": "js/modules/access-list.js",
+    "bytes": 9106,
+    "sha256": "11301c4c0b0531a3"
+   },
+   {
+    "file": "js/modules/support-admin.js",
+    "bytes": 6629,
+    "sha256": "b76f375bb443b253"
+   },
+   {
+    "file": "js/modules/reports.js",
+    "bytes": 29012,
+    "sha256": "cd97d22573a04c89"
+   },
+   {
+    "file": "js/modules/decision-kitchen.js",
+    "bytes": 19756,
+    "sha256": "7bcf3871ae830d5d"
+   },
+   {
+    "file": "js/modules/market-products.js",
+    "bytes": 14151,
+    "sha256": "b35b0147b1b80e52"
+   },
+   {
+    "file": "js/modules/production-aggregate.js",
+    "bytes": 7993,
+    "sha256": "ed33306596825c64"
+   }
+  ],
+  "externalScripts": [
+   "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"
+  ],
+  "stylesheets": [
+   {
+    "file": "css/shared.css",
+    "bytes": 45809,
+    "sha256": "7116cb07489bc8bb"
+   },
+   {
+    "file": "css/modules/barcode-print.css",
+    "bytes": 5715,
+    "sha256": "942244af5cb28090"
+   },
+   {
+    "file": "css/modules/orders.css",
+    "bytes": 30826,
+    "sha256": "4323acd1f8754d2f"
+   },
+   {
+    "file": "css/modules/orders-factory.css",
+    "bytes": 18255,
+    "sha256": "356061bd059dfc0b"
+   },
+   {
+    "file": "css/modules/orders-dept-prep.css",
+    "bytes": 9281,
+    "sha256": "f5bde9438dc032cc"
+   },
+   {
+    "file": "css/modules/purchasing-inventory.css",
+    "bytes": 19405,
+    "sha256": "1ffcffe4110ad0a1"
+   },
+   {
+    "file": "css/modules/pricing-finance.css",
+    "bytes": 11130,
+    "sha256": "f2680182d54d7983"
+   },
+   {
+    "file": "css/modules/receiving-stocktake.css",
+    "bytes": 13452,
+    "sha256": "2b2f1c80879124d7"
+   },
+   {
+    "file": "css/modules/access-list.css",
+    "bytes": 3516,
+    "sha256": "a6ca1cb25aabe3a0"
+   },
+   {
+    "file": "css/modules/support-admin.css",
+    "bytes": 2747,
+    "sha256": "a6922ba6254996cc"
+   },
+   {
+    "file": "css/modules/reports.css",
+    "bytes": 3082,
+    "sha256": "dfc5c61be6c525d9"
+   },
+   {
+    "file": "css/modules/decision-kitchen.css",
+    "bytes": 4054,
+    "sha256": "9dcd4e70de88ea28"
+   },
+   {
+    "file": "css/modules/market-products.css",
+    "bytes": 3923,
+    "sha256": "3e8313a66a9313ab"
+   }
+  ],
+  "externalLinks": [
+   "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap"
+  ],
+  "moduleScripts": 13,
+  "missing": []
+ },
+ "shell": {
+  "appGlobals": [
+   "BARQ_ACCESS",
+   "BARQ_AUTH",
+   "BARQ_BC",
+   "BARQ_BC_MARKUP",
+   "BARQ_DEPT",
+   "BARQ_DEPT_MARKUP",
+   "BARQ_IST",
+   "BARQ_KITCHEN",
+   "BARQ_MARKET_PRODUCTS",
+   "BARQ_MK",
+   "BARQ_MK_MARKUP",
+   "BARQ_MODULES",
+   "BARQ_MSN",
+   "BARQ_MSN_MARKUP",
+   "BARQ_ORD",
+   "BARQ_PRODAGG",
+   "BARQ_REPORTS",
+   "BARQ_SECTIONS",
+   "BARQ_SUPPORT",
+   "BARQ_TAS",
+   "BarqApp",
+   "SB_HEADERS",
+   "SB_KEY",
+   "SB_URL",
+   "_barqErrors",
+   "_barqLog",
+   "_barqLogEvent",
+   "_knownOrderIds",
+   "_lastSyncTime",
+   "_syncInterval"
+  ],
+  "exportsOf": {
+   "BARQ_AUTH": [
+    "ROLES",
+    "addUser",
+    "allowedSections",
+    "can",
+    "deleteUser",
+    "getCurrentUser",
+    "listUsers",
+    "login",
+    "loginWithPassword",
+    "logout",
+    "restoreSession",
+    "rolesList",
+    "updateOwnLabel",
+    "updateUser"
+   ],
+   "BARQ_SECTIONS": [
+    "0",
+    "1",
+    "10",
+    "11",
+    "12",
+    "13",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
+   "BarqApp": [
+    "render"
+   ],
+   "BARQ_BC": [
+    "addManualItem",
+    "addSelectedToQueue",
+    "clearAll",
+    "clearMaster",
+    "doPrint",
+    "handleMasterImport",
+    "mount",
+    "onSearchInput",
+    "onSearchKeydown",
+    "onSizeChange",
+    "removeItem",
+    "selectProduct",
+    "toggleManual",
+    "updateDate",
+    "updateQty"
+   ],
+   "BARQ_ORD": [
+    "_sha256",
+    "addNewProduct",
+    "addSecurityLog",
+    "applyStockRows",
+    "applyTareCorrection",
+    "applyUploadedData",
+    "applyUploadedDataMerge",
+    "approvePending",
+    "blockUser",
+    "calcEggTotals",
+    "canDo",
+    "changeAdminPassword",
+    "changeQty",
+    "changeScanQty",
+    "checkDuplicateSku",
+    "checkForceLogout",
+    "clearAll",
+    "clearAllCache",
+    "clearProdSelection",
+    "closeReceiveOrder",
+    "closeScanner",
+    "confirmAddProduct",
+    "coverageDaysWrapHTML",
+    "deleteOrder",
+    "deleteProductBySku",
+    "deleteProductBySku2",
+    "deleteSelectedProduction",
+    "deleteSheet",
+    "deleteUser",
+    "doLogin",
+    "doLogout",
+    "exportSkuMapCSV",
+    "exportToExcel",
+    "findUser",
+    "forceLogoutAll",
+    "formatNum",
+    "getActiveSkuMap",
+    "getActiveTabs",
+    "getAllUsers",
+    "getBranchOptionsForAdjust",
+    "getCoverageDays",
+    "getDailyTareOffset",
+    "getEggLabel",
+    "getIceCreamFlavors",
+    "getLearnedDailyAvg",
+    "getOnHand",
+    "getProducts",
+    "getQtyAlert",
+    "getRawOnHand",
+    "getSuggestedQty",
+    "handleFileUpload",
+    "handleStockFileUpload",
+    "hasDeptCoverageOverride",
+    "hashPassword",
+    "icOfflinePendingCount",
+    "isAnomalousDeviation",
+    "isSuggestionAnomalyAdjusted",
+    "loadAdminFromStorage",
+    "loadFreezerData",
+    "loadFreezerReport",
+    "loadFromStorage",
+    "loadHistoryFromStorage",
+    "loadIcOfflineQueue",
+    "loadOrder",
+    "loadPendingRegistrations",
+    "loadProductionData",
+    "loadReceiveData",
+    "loadStockFromStorage",
+    "loadTodayPromo",
+    "loadUsersDB",
+    "loadXLSX",
+    "mount",
+    "moveSelectedToTab",
+    "moveSelectedToTabId",
+    "onBarcodeDetected",
+    "openAddProductDialog",
+    "openReceiveOrder",
+    "openScanner",
+    "parseCSVProducts",
+    "parseStockCSV",
+    "parseStockRows",
+    "printOrder",
+    "promoStorageKey",
+    "queueIcOfflineWrite",
+    "rejectPending",
+    "render",
+    "renderAdminAdjustRows",
+    "renderAdminPanel",
+    "renderApp",
+    "renderAuth",
+    "renderDashboardView",
+    "renderDataEntryView",
+    "renderEggSummary",
+    "renderFreezerReportTable",
+    "renderFreezerView",
+    "renderHistoryView",
+    "renderIcOfflineBadge",
+    "renderProductionView",
+    "renderProductsOnly",
+    "renderReceiveView",
+    "renderRegisterForm",
+    "renderScanner",
+    "renderSummaryModal",
+    "renderUserMgmt",
+    "resetAllPasswords",
+    "resetToDefault",
+    "safeSaveAdminToStorage",
+    "saveAdminToStorage",
+    "saveEditUser",
+    "saveIcOfflineQueue",
+    "saveNewUser",
+    "saveOrderToHistory",
+    "saveSecurityLog",
+    "saveStockToStorage",
+    "saveToStorage",
+    "saveUsersDB",
+    "selectAdminAdjustBranch",
+    "sendOrderToFactory",
+    "setCoverageDaysForDept",
+    "setDate",
+    "setDefaultCoverageDays",
+    "setFreezerReportAllTime",
+    "setQty",
+    "setScanQty",
+    "setSearch",
+    "setTab",
+    "setTodayPromo",
+    "setView",
+    "showPrintSizeDialog",
+    "showToast",
+    "starMatch",
+    "startDetection",
+    "startEditUser",
+    "stockStorageKey",
+    "submitAdminAdjustments",
+    "submitAllFreezerDraws",
+    "submitReceiveOrder",
+    "submitRegistration",
+    "toggleAdmin",
+    "toggleDeptCoverageOverride",
+    "togglePassView",
+    "toggleProdSelectAll",
+    "toggleProductCheck",
+    "toggleSelectAll",
+    "toggleSummary",
+    "toggleUserMgmt",
+    "unblockUser",
+    "updateCoverageDaysBar",
+    "updateProdMergeBar",
+    "updateTabCounts"
+   ],
+   "BARQ_MSN": [
+    "acceptAllPending",
+    "arrangePkgRows",
+    "autoFillFromName",
+    "autoFillFromSKU",
+    "autoSyncCheck",
+    "checkPendingBadge",
+    "clearOrder",
+    "clearOrderSelection",
+    "clearProdSelection",
+    "confirmAdd",
+    "delRow",
+    "deleteCurrentOrder",
+    "deleteSelectedOrders",
+    "deleteSelectedProduction",
+    "doLogin",
+    "doLogout",
+    "ed",
+    "exportCSV",
+    "fetchWithTimeout",
+    "getCheckedSkus",
+    "handleDrop",
+    "handleFile",
+    "loadIncomingOrders",
+    "loadMergedOrders",
+    "loadOrderFromSupabase",
+    "loadProductionStatus",
+    "loadSaved",
+    "loadXLSX",
+    "mount",
+    "moveCheckedToDept",
+    "openPrintWindow",
+    "parseCSV",
+    "parseRows",
+    "playNewOrderSound",
+    "printAllDepts",
+    "printDept",
+    "renderAll",
+    "renderProductionList",
+    "renderSection",
+    "saveData",
+    "sendIceCreamOrderToBranch",
+    "setDept",
+    "setProdBranchTab",
+    "showApp",
+    "showMoveDialog",
+    "showNewOrderNotification",
+    "showPrintSizeDialog",
+    "showToast",
+    "startAutoSync",
+    "stopAutoSync",
+    "toggleAdd",
+    "toggleAllRows",
+    "toggleAutoSync",
+    "toggleIncoming",
+    "toggleProdSelectAll",
+    "toggleProductionPanel",
+    "triggerPrintWindow",
+    "updActual",
+    "updNote",
+    "updateMergeBar",
+    "updateOrderStatus",
+    "updateProdMergeBar"
+   ],
+   "BARQ_DEPT": [
+    "deptLabelOfSku",
+    "deptOfSku",
+    "esc",
+    "isOrderClosed",
+    "loadAndRender",
+    "loadShortages",
+    "markStatus",
+    "mount",
+    "renderBranchTabsAndList",
+    "renderList",
+    "renderLogin",
+    "renderMain",
+    "renderManagerView",
+    "showToast",
+    "switchSubTab",
+    "updateItem"
+   ],
+   "BARQ_MK": [
+    "addRecipeComponent",
+    "addToCart",
+    "aiBlock",
+    "applySettingsToInputs",
+    "bindModalCloseHandlers",
+    "classifyPct",
+    "clearCart",
+    "closeItemRecipeModal",
+    "closeItemSupModal",
+    "closeModal",
+    "closeSupModal",
+    "dbGet",
+    "dbSet",
+    "deleteSupplier",
+    "downloadSupplierTemplate",
+    "drawChart",
+    "escapeHtml",
+    "exportAll",
+    "exportBackup",
+    "exportCSV",
+    "exportOrders",
+    "fetchAllPaginated",
+    "flashSaved",
+    "importBackup",
+    "importSuppliersExcel",
+    "importanceRank",
+    "initModuleData",
+    "loadAllData",
+    "loadDcCurrentCost",
+    "loadDcSupplierLinks",
+    "loadStockFromDataCenter",
+    "mount",
+    "openDB",
+    "openEdit",
+    "openItemRecipeModal",
+    "openItemSupModal",
+    "openSupModal",
+    "poAddLowStock",
+    "poAddSelected",
+    "poCalcTotal",
+    "poCancelNew",
+    "poCartGroups",
+    "poEdit",
+    "poGenNum",
+    "poGenNumPreview",
+    "poGetOfficersList",
+    "poLoad",
+    "poNewOrder",
+    "poOfficerSearch",
+    "poOpenSplit",
+    "poPopulateSuppliers",
+    "poPrint",
+    "poPrintById",
+    "poRemoveItem",
+    "poRenderItemsList",
+    "poRenderList",
+    "poRenderSearchBox",
+    "poRenderSplitView",
+    "poReset",
+    "poSave",
+    "poSaveOfficerName",
+    "poSbFetch",
+    "poSearchItems",
+    "poSelectOfficer",
+    "poSelectRow",
+    "poSelectSupplier",
+    "poSetStatus",
+    "poShowPrint",
+    "poShowView",
+    "poSplitConfirmManual",
+    "poSplitCreateOrder",
+    "poSplitSelectSupplier",
+    "poSplitSupplierSearch",
+    "poSupplierSearch",
+    "poUpdateSplitButton",
+    "poViewDetail",
+    "processData",
+    "quickOverride",
+    "quickOverrideImportance",
+    "recipeComponentSearch",
+    "refreshAITab",
+    "removeRecipeComponent",
+    "renderAll",
+    "renderHistory",
+    "renderItemRecipeList",
+    "renderManualList",
+    "renderOrders",
+    "renderPager",
+    "renderSupLinkResults",
+    "renderSupLinkedItems",
+    "renderSuppliers",
+    "runAIAnalysis",
+    "saveEdit",
+    "saveOverrides",
+    "saveSettings",
+    "saveSnapshot",
+    "saveSupplier",
+    "saveSuppliers",
+    "saveToHistory",
+    "setAllFilter",
+    "setOrderFilter",
+    "setSyncStatus",
+    "showTab",
+    "showToast",
+    "sortAllBy",
+    "sortBy",
+    "supAddSku",
+    "supRemoveSku",
+    "syncDataCenter",
+    "toggleSupDetail",
+    "unitLabel",
+    "updateCartBadge",
+    "updateSummary"
+   ],
+   "BARQ_TAS": [
+    "addAudit",
+    "addPaymentModal",
+    "addReturnModal",
+    "aiBlock",
+    "approveBill",
+    "approvePrice",
+    "approveRecv",
+    "autosaveReceiving",
+    "bgClass",
+    "buildSupplierAccounts",
+    "bulkDecision",
+    "calcMargin",
+    "checkConnectionQuality",
+    "checkQty",
+    "clampMargin",
+    "closeCameraScan",
+    "confirmFinMgrPayment",
+    "confirmFinMgrReturn",
+    "confirmOpeningBalance",
+    "confirmPayment",
+    "confirmReturn",
+    "createOperation",
+    "decryptLocal",
+    "deferPrice",
+    "deleteFailedOperation",
+    "doLogin",
+    "doLogout",
+    "encryptLocal",
+    "esc",
+    "exportCSV",
+    "exportDecisionLogExcel",
+    "exportFoodicsPurchase",
+    "exportReturnQtyAdjustment",
+    "exportSyncLog",
+    "filterSidebar",
+    "finMgrPayModal",
+    "finMgrReturnModal",
+    "fmt",
+    "genUUID",
+    "getAffectedChain",
+    "getCurrentCost",
+    "getFinSuppliers",
+    "getLocalCryptoKey",
+    "getSupplierBalance",
+    "goQueue",
+    "handleBulkOpening",
+    "handleFoodicsUpload",
+    "handleMenuAnalysisUpload",
+    "handleProductUpload",
+    "handleScan",
+    "handleSupImport",
+    "liveCalc",
+    "liveCalcFromPrice",
+    "loadCamLib",
+    "loadFromSupabase",
+    "loadOfflineQueue",
+    "loadRealtimeLib",
+    "loadXlsxLib",
+    "logAuditSync",
+    "logDecision",
+    "mColor",
+    "manualAddProduct",
+    "manualRemoveItem",
+    "manualSearchProducts",
+    "menuClassBadge",
+    "mount",
+    "now",
+    "opTypeIcon",
+    "openCameraScan",
+    "openFinMgrDetail",
+    "openManualInvoice",
+    "openNewBill",
+    "openPriceDetail",
+    "openReceive",
+    "openReturnEntry",
+    "openSupplierDetail",
+    "openingBalanceModal",
+    "parseCSV",
+    "patchPricingRequest",
+    "payMethodOptions",
+    "pickField",
+    "printDecisionLog",
+    "printFoodicsInvoice",
+    "printVendorBill",
+    "processBulkOpening",
+    "processFoodicsFullFile",
+    "processInventoryLevelsFile",
+    "processMenuAnalysisFile",
+    "processProductRows",
+    "processSupImport",
+    "refocusScan",
+    "refreshPO",
+    "refreshPricingRequests",
+    "refreshSuppliersData",
+    "rejectBill",
+    "rejectPrice",
+    "rejectRecv",
+    "render",
+    "renderAuth",
+    "renderBillTotals",
+    "renderBulkOpeningSection",
+    "renderDashboard",
+    "renderDecisionLog",
+    "renderDetail",
+    "renderFinMgr",
+    "renderFinMgrDetail",
+    "renderFinMgrSuppliers",
+    "renderFinance",
+    "renderFinanceRoot",
+    "renderFinanceSidebar",
+    "renderMain",
+    "renderPricingQueue",
+    "renderPurchMgr",
+    "renderReceiving",
+    "renderRecvQueue",
+    "renderReturnEntry",
+    "renderSupplierDetail",
+    "renderSupplierImport",
+    "renderSupplierList",
+    "renderSyncCenter",
+    "renderTopBar",
+    "renderVendorBillForm",
+    "restoreReceivingDraft",
+    "retryAllFailed",
+    "retryFailedOperation",
+    "returnUpdateQty",
+    "runSmartAnalysis",
+    "saveOfflineQueue",
+    "sbFetch",
+    "sbWrite",
+    "scheduleSyncRetry",
+    "selRole",
+    "selectSupplier",
+    "showFoodicsUpload",
+    "showMenuAnalysisUpload",
+    "showProductUpload",
+    "splitCSVLine",
+    "startRealtime",
+    "stepQty",
+    "submitReturn",
+    "supplierSearch",
+    "syncOfflineQueue",
+    "toast",
+    "togglePricingSelect",
+    "triggerBulkOpening",
+    "triggerFoodicsUpload",
+    "triggerMenuAnalysisUpload",
+    "triggerProdUpload",
+    "triggerSupImport",
+    "updateConnBadge",
+    "updateMarginDisplay",
+    "updateOfflineIndicator",
+    "viewOperationDetails"
+   ],
+   "BARQ_IST": [
+    "addAudit",
+    "addCountScanned",
+    "addPriceCheckItemBySku",
+    "aggregateCountRows",
+    "applyMyContribution",
+    "approveCountSession",
+    "approveRecv",
+    "archiveCountSession",
+    "autosaveReceiving",
+    "backupCountSnapshot",
+    "branchStockKey",
+    "buildFullCountRows",
+    "cancelUnknownProduct",
+    "catalogDict",
+    "catalogEntry",
+    "changeCountDepartment",
+    "changeGuidedPage",
+    "changeRecvPage",
+    "checkConnectionQuality",
+    "checkCountQty",
+    "checkQty",
+    "closeCameraScan",
+    "closeCountHistory",
+    "confirmAddUnknownProduct",
+    "confirmGuidedCount",
+    "countDiffParts",
+    "countSearchProducts",
+    "countStockKind",
+    "countStockSku",
+    "countedOnlyRows",
+    "createOperation",
+    "decryptLocal",
+    "deleteFailedOperation",
+    "deleteSelectedHistory",
+    "doLogin",
+    "doLogout",
+    "encryptLocal",
+    "expectedSkusForCurrentScope",
+    "exportCountDiffReport",
+    "exportFoodicsPurchase",
+    "exportHistoryFoodicsSheet",
+    "exportInventoryCountUploadSheet",
+    "exportPriceCheckReport",
+    "exportReturnQtyAdjustment",
+    "exportSyncLog",
+    "fetchAllPaged",
+    "findCountIndexBySku",
+    "findPriceCheckIndexBySku",
+    "fmt",
+    "focusCountItem",
+    "genUUID",
+    "generateBarcodeDataUrl",
+    "getAllCategories",
+    "getAllDepartments",
+    "getBranchQty",
+    "getBranchQtyAt",
+    "getLocalCryptoKey",
+    "goHome",
+    "handleCountScan",
+    "handleDepartmentsUpload",
+    "handlePriceCheckScan",
+    "handleProductUpload",
+    "handleScan",
+    "loadBarcodeLib",
+    "loadCamLib",
+    "loadExternalScript",
+    "loadFromSupabase",
+    "loadOfflineQueue",
+    "loadRealtimeLib",
+    "loadXlsxLib",
+    "logAuditSync",
+    "manualAddProduct",
+    "manualRemoveItem",
+    "manualSearchProducts",
+    "markPriceCheckMatch",
+    "markPriceCheckMismatch",
+    "matchBadgeHtml",
+    "missingCountRows",
+    "missingCountSkus",
+    "mount",
+    "normalizeArabicSearch",
+    "normalizeDeptName",
+    "now",
+    "onGuidedQtyInput",
+    "onRemoteCountItemChange",
+    "opTypeIcon",
+    "openCameraScan",
+    "openCountHistory",
+    "openManualInvoice",
+    "openOrCreateCountSession",
+    "openOrCreatePriceCheckSession",
+    "openReceive",
+    "openReturnEntry",
+    "parseCSV",
+    "persistCountItem",
+    "persistPriceCheckItem",
+    "pickCountDepartment",
+    "pickField",
+    "playBeep",
+    "priceCheckSearchProducts",
+    "printCountDiffReport",
+    "printFoodicsInvoice",
+    "printPriceCheckReport",
+    "printPriceLabels",
+    "processDepartmentsRows",
+    "processFoodicsFullFile",
+    "processInventoryLevelsFile",
+    "processProductRows",
+    "refocusScan",
+    "refreshCountItemsFromServer",
+    "refreshPO",
+    "rejectRecv",
+    "render",
+    "renderAuth",
+    "renderCountEntry",
+    "renderCountEntryCard",
+    "renderCountHistory",
+    "renderCountItemCard",
+    "renderCountRoot",
+    "renderCountSearchBox",
+    "renderDepartmentPicker",
+    "renderDepartmentsUploadWidget",
+    "renderGuidedPrompt",
+    "renderLocationBar",
+    "renderMain",
+    "renderManualSearchBox",
+    "renderModeHome",
+    "renderPriceCheckEntry",
+    "renderPriceCheckItemCard",
+    "renderPriceCheckRoot",
+    "renderPriceCheckSearchBox",
+    "renderProductUploadWidget",
+    "renderQuickCheckPanel",
+    "renderReceiving",
+    "renderReceivingRoot",
+    "renderRecvQueue",
+    "renderReturnEntry",
+    "renderScopeBar",
+    "renderSyncCenter",
+    "renderTopBar",
+    "renderUnknownAddBox",
+    "requireSupervisorPin",
+    "resetScopedSessions",
+    "restoreReceivingDraft",
+    "retryAllFailed",
+    "retryFailedOperation",
+    "returnUpdateQty",
+    "saveLocPrefs",
+    "saveOfflineQueue",
+    "sbFetch",
+    "sbWrite",
+    "scheduleSyncRetry",
+    "selectBranch",
+    "selectDept",
+    "selectPriceCheckSearchResult",
+    "selectSupplier",
+    "setBranchQtyLocal",
+    "setCountCategory",
+    "setCountScopeMode",
+    "setLabelQty",
+    "setManualSearchKind",
+    "setPriceCheckIssue",
+    "setPriceCheckShelfPrice",
+    "setPromoPrice",
+    "setRecvMode",
+    "showDeptUpload",
+    "showProductUpload",
+    "skuKind",
+    "splitDelimLine",
+    "startRealtime",
+    "stepCountQty",
+    "stepGuidedQty",
+    "stepLabelQty",
+    "stepQty",
+    "submitReturn",
+    "supplierSearch",
+    "syncOfflineQueue",
+    "toast",
+    "toggleHistorySelect",
+    "togglePromoLabel",
+    "toggleSelectAllHistory",
+    "triggerDeptUpload",
+    "triggerProdUpload",
+    "triggerUnknownProductFlow",
+    "updateConnBadge",
+    "updateCountDiffDisplay",
+    "updateMatchBadge",
+    "updateOfflineIndicator",
+    "viewOperationDetails"
+   ],
+   "BARQ_ACCESS": [
+    "cancelEdit",
+    "mount",
+    "remove",
+    "saveEdit",
+    "startEdit",
+    "submitAdd",
+    "toggleAddForm"
+   ],
+   "BARQ_SUPPORT": [
+    "mount",
+    "reload",
+    "remove",
+    "setFilter",
+    "setStatus"
+   ],
+   "BARQ_REPORTS": [
+    "mount",
+    "setTab"
+   ],
+   "BARQ_KITCHEN": [
+    "mount"
+   ],
+   "BARQ_MARKET_PRODUCTS": [
+    "mount",
+    "openScan"
+   ],
+   "BARQ_PRODAGG": [
+    "mount"
+   ]
+  },
+  "moduleKeys": [
+   "access-list",
+   "barcode",
+   "decision-kitchen",
+   "dept-lahom",
+   "dept-masnaat",
+   "dept-mo3mal",
+   "dept-prep",
+   "dept-vip",
+   "finance",
+   "finance-mgr",
+   "finance-treasury",
+   "market-products",
+   "orders",
+   "orders-dept",
+   "orders-factory",
+   "orders-freezer",
+   "orders-main",
+   "orders-production",
+   "orders-receive",
+   "pricing",
+   "production-aggregate",
+   "purchasing",
+   "receiving",
+   "reports",
+   "shelf-check",
+   "stocktake",
+   "support-admin"
+  ],
+  "moduleMountable": 27,
+  "sections": [
+   {
+    "key": "orders",
+    "subs": []
+   },
+   {
+    "key": "inventory",
+    "subs": [
+     "orders-production",
+     "dept-vip",
+     "dept-masnaat",
+     "dept-lahom",
+     "dept-mo3mal",
+     "orders-factory",
+     "production-aggregate"
+    ]
+   },
+   {
+    "key": "purchasing",
+    "subs": []
+   },
+   {
+    "key": "pricing",
+    "subs": []
+   },
+   {
+    "key": "receiving",
+    "subs": []
+   },
+   {
+    "key": "finance",
+    "subs": [
+     "finance-treasury",
+     "finance-mgr"
+    ]
+   },
+   {
+    "key": "stocktake",
+    "subs": []
+   },
+   {
+    "key": "marketing",
+    "subs": [
+     "barcode",
+     "shelf-check"
+    ]
+   },
+   {
+    "key": "reports",
+    "subs": []
+   },
+   {
+    "key": "decision-kitchen",
+    "subs": []
+   },
+   {
+    "key": "market-products",
+    "subs": []
+   },
+   {
+    "key": "addons",
+    "subs": [
+     "addon-pos(link)",
+     "addon-pda(link)",
+     "addon-weigh(link)"
+    ]
+   },
+   {
+    "key": "access-list",
+    "subs": []
+   },
+   {
+    "key": "support-admin",
+    "subs": []
+   }
+  ],
+  "shellRendered": true,
+  "authFns": [
+   "ROLES",
+   "addUser",
+   "allowedSections",
+   "can",
+   "deleteUser",
+   "getCurrentUser",
+   "listUsers",
+   "login",
+   "loginWithPassword",
+   "logout",
+   "restoreSession",
+   "rolesList",
+   "updateOwnLabel",
+   "updateUser"
+  ],
+  "errors": {
+   "pageErrors": 0,
+   "consoleErrors": 0,
+   "missingFiles": [],
+   "blockedWebSockets": 0,
+   "blockedWrites": 0,
+   "blockedWriteSamples": [],
+   "pageErrorSamples": [],
+   "consoleErrorSamples": []
+  }
+ },
+ "counts": {
+  "moduleKeys": 27,
+  "bARQ_exports_objects": 16,
+  "total_export_members": 745,
+  "appGlobals": 30
+ },
+ "roleSections": {
+  "admin": [
+   "access-list",
+   "addons",
+   "decision-kitchen",
+   "finance",
+   "inventory",
+   "market-products",
+   "marketing",
+   "orders",
+   "pricing",
+   "purchasing",
+   "receiving",
+   "reports",
+   "stocktake",
+   "support-admin"
+  ],
+  "ceo": [
+   "access-list",
+   "addons",
+   "decision-kitchen",
+   "finance",
+   "inventory",
+   "market-products",
+   "marketing",
+   "orders",
+   "pricing",
+   "purchasing",
+   "receiving",
+   "reports",
+   "stocktake",
+   "support-admin"
+  ],
+  "deptprep_lahom": [
+   "inventory"
+  ],
+  "deptprep_masnaat": [
+   "inventory"
+  ],
+  "deptprep_mo3mal": [
+   "inventory"
+  ],
+  "deptprep_vip": [
+   "inventory"
+  ],
+  "finance": [
+   "finance"
+  ],
+  "finmgr": [
+   "finance"
+  ],
+  "manager": [
+   "inventory",
+   "orders"
+  ],
+  "marketing": [
+   "marketing"
+  ],
+  "pricing": [
+   "pricing"
+  ],
+  "purchmgr": [
+   "purchasing"
+  ],
+  "receiving": [
+   "marketing",
+   "receiving",
+   "stocktake"
+  ],
+  "shelfcheck": [
+   "marketing"
+  ],
+  "staff": [
+   "inventory",
+   "orders"
+  ],
+  "stockcount": [
+   "stocktake"
+  ]
+ },
+ "modules": {
+  "access-list": {
+   "mounted": true,
+   "htmlLen": 588,
+   "textLen": 172,
+   "nonEmpty": true,
+   "heading": "👥 المستخدمين والصلاحيات",
+   "ms": 1364,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "app_users"
+   ]
+  },
+  "barcode": {
+   "mounted": true,
+   "htmlLen": 4922,
+   "textLen": 1046,
+   "nonEmpty": true,
+   "heading": "🖨️ إعدادات الطابعة والليبل",
+   "ms": 1362,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)"
+   ]
+  },
+  "decision-kitchen": {
+   "mounted": true,
+   "htmlLen": 696,
+   "textLen": 202,
+   "nonEmpty": true,
+   "heading": "🍳 مطبخ القرار",
+   "ms": 1367,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "menu_analysis"
+   ]
+  },
+  "dept-lahom": {
+   "mounted": true,
+   "htmlLen": 831,
+   "textLen": 132,
+   "nonEmpty": true,
+   "heading": "📋 الطلبيات",
+   "ms": 1382,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "branch_order_items"
+   ]
+  },
+  "dept-masnaat": {
+   "mounted": true,
+   "htmlLen": 831,
+   "textLen": 132,
+   "nonEmpty": true,
+   "heading": "📋 الطلبيات",
+   "ms": 1385,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "branch_order_items"
+   ]
+  },
+  "dept-mo3mal": {
+   "mounted": true,
+   "htmlLen": 831,
+   "textLen": 132,
+   "nonEmpty": true,
+   "heading": "📋 الطلبيات",
+   "ms": 1379,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "branch_order_items"
+   ]
+  },
+  "dept-prep": {
+   "mounted": true,
+   "htmlLen": 810,
+   "textLen": 118,
+   "nonEmpty": true,
+   "heading": "🏭 تحضير القسم",
+   "ms": 1401,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)"
+   ]
+  },
+  "dept-vip": {
+   "mounted": true,
+   "htmlLen": 831,
+   "textLen": 132,
+   "nonEmpty": true,
+   "heading": "📋 الطلبيات",
+   "ms": 1391,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "branch_order_items"
+   ]
+  },
+  "finance": {
+   "mounted": true,
+   "htmlLen": 927,
+   "textLen": 101,
+   "nonEmpty": true,
+   "heading": "🟢 متصل📊 مدير المالية",
+   "ms": 1378,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "audit_log_v3",
+    "custom_material_recipes",
+    "dc_current_cost",
+    "dc_inventory_item_ingredients",
+    "dc_product_ingredients",
+    "menu_analysis",
+    "po_sync",
+    "pricing_requests_v3",
+    "products_master",
+    "supplier_accounts",
+    "supplier_payments",
+    "supplier_returns"
+   ]
+  },
+  "finance-mgr": {
+   "mounted": true,
+   "htmlLen": 927,
+   "textLen": 101,
+   "nonEmpty": true,
+   "heading": "🟢 متصل📊 مدير المالية",
+   "ms": 1416,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "audit_log_v3",
+    "custom_material_recipes",
+    "dc_current_cost",
+    "dc_inventory_item_ingredients",
+    "dc_product_ingredients",
+    "menu_analysis",
+    "po_sync",
+    "pricing_requests_v3",
+    "products_master",
+    "supplier_accounts",
+    "supplier_payments",
+    "supplier_returns"
+   ]
+  },
+  "finance-treasury": {
+   "mounted": true,
+   "htmlLen": 211370,
+   "textLen": 7804,
+   "nonEmpty": true,
+   "heading": "🟢 متصل🏦 أمين الخزينة",
+   "ms": 1426,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "audit_log_v3",
+    "custom_material_recipes",
+    "dc_current_cost",
+    "dc_inventory_item_ingredients",
+    "dc_product_ingredients",
+    "menu_analysis",
+    "po_sync",
+    "pricing_requests_v3",
+    "products_master",
+    "supplier_accounts",
+    "supplier_payments",
+    "supplier_returns"
+   ]
+  },
+  "market-products": {
+   "mounted": true,
+   "htmlLen": 899,
+   "textLen": 168,
+   "nonEmpty": true,
+   "heading": "🏪 المنتجات",
+   "ms": 1424,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "dc_products",
+    "sku_departments"
+   ]
+  },
+  "orders": {
+   "mounted": true,
+   "htmlLen": 97970,
+   "textLen": 136,
+   "nonEmpty": true,
+   "heading": "⚡",
+   "ms": 1369,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)"
+   ]
+  },
+  "orders-dept": {
+   "mounted": true,
+   "htmlLen": 810,
+   "textLen": 118,
+   "nonEmpty": true,
+   "heading": "🏭 تحضير القسم",
+   "ms": 1390,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)"
+   ]
+  },
+  "orders-factory": {
+   "mounted": true,
+   "htmlLen": 100577,
+   "textLen": 239,
+   "nonEmpty": true,
+   "heading": "الخميس، ١٠ ديسمبر",
+   "ms": 1438,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "branch_orders"
+   ]
+  },
+  "orders-freezer": {
+   "mounted": true,
+   "htmlLen": 97970,
+   "textLen": 136,
+   "nonEmpty": true,
+   "heading": "⚡",
+   "ms": 1405,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)"
+   ]
+  },
+  "orders-main": {
+   "mounted": true,
+   "htmlLen": 97970,
+   "textLen": 136,
+   "nonEmpty": true,
+   "heading": "⚡",
+   "ms": 1373,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)"
+   ]
+  },
+  "orders-production": {
+   "mounted": true,
+   "htmlLen": 97970,
+   "textLen": 136,
+   "nonEmpty": true,
+   "heading": "⚡",
+   "ms": 1409,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)"
+   ]
+  },
+  "orders-receive": {
+   "mounted": true,
+   "htmlLen": 97970,
+   "textLen": 136,
+   "nonEmpty": true,
+   "heading": "⚡",
+   "ms": 1396,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)"
+   ]
+  },
+  "pricing": {
+   "mounted": true,
+   "htmlLen": 1306,
+   "textLen": 168,
+   "nonEmpty": true,
+   "heading": "🟢 متصل💰 مسؤول التسعير",
+   "ms": 1381,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "audit_log_v3",
+    "custom_material_recipes",
+    "dc_current_cost",
+    "dc_inventory_item_ingredients",
+    "dc_product_ingredients",
+    "menu_analysis",
+    "po_sync",
+    "pricing_requests_v3",
+    "products_master",
+    "supplier_accounts",
+    "supplier_payments",
+    "supplier_returns"
+   ]
+  },
+  "production-aggregate": {
+   "mounted": true,
+   "htmlLen": 637,
+   "textLen": 219,
+   "nonEmpty": true,
+   "heading": "📦 تجميع الإنتاج",
+   "ms": 1409,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "branch_order_items"
+   ]
+  },
+  "purchasing": {
+   "mounted": true,
+   "htmlLen": 27777,
+   "textLen": 394,
+   "nonEmpty": true,
+   "heading": "تاريخ اليوم: ١٠‏/١٢‏/٢٠٢٦",
+   "ms": 1425,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 1,
+    "blockedWriteSamples": [
+     "POST (root)"
+    ],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "dc_current_cost",
+    "dc_stock_levels",
+    "dc_supplier_items",
+    "dc_suppliers"
+   ]
+  },
+  "receiving": {
+   "mounted": true,
+   "htmlLen": 3775,
+   "textLen": 273,
+   "nonEmpty": true,
+   "heading": "🟢 متصل📦 smoke-admin",
+   "ms": 1407,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 1,
+    "blockedWriteSamples": [
+     "POST rpc/sync_catalog_from_dc"
+    ],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "audit_log_v3",
+    "branch_stock",
+    "materials_master",
+    "po_sync",
+    "pricing_requests_v3",
+    "product_stock_map",
+    "products_master",
+    "sku_departments",
+    "supplier_accounts",
+    "supplier_payments",
+    "supplier_returns",
+    "suppliers_master"
+   ]
+  },
+  "reports": {
+   "mounted": true,
+   "htmlLen": 1133,
+   "textLen": 184,
+   "nonEmpty": true,
+   "heading": "📊 تقارير",
+   "ms": 1417,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "branch_orders"
+   ]
+  },
+  "shelf-check": {
+   "mounted": true,
+   "htmlLen": 1485,
+   "textLen": 139,
+   "nonEmpty": true,
+   "heading": "🟢 متصل📦 smoke-admin",
+   "ms": 1386,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 1,
+    "blockedWriteSamples": [
+     "POST rpc/sync_catalog_from_dc"
+    ],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "audit_log_v3",
+    "branch_stock",
+    "materials_master",
+    "po_sync",
+    "pricing_requests_v3",
+    "product_stock_map",
+    "products_master",
+    "sku_departments",
+    "supplier_accounts",
+    "supplier_payments",
+    "supplier_returns",
+    "suppliers_master"
+   ]
+  },
+  "stocktake": {
+   "mounted": true,
+   "htmlLen": 1657,
+   "textLen": 135,
+   "nonEmpty": true,
+   "heading": "🟢 متصل📦 smoke-admin",
+   "ms": 1382,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 1,
+    "blockedWriteSamples": [
+     "POST rpc/sync_catalog_from_dc"
+    ],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "audit_log_v3",
+    "branch_stock",
+    "materials_master",
+    "po_sync",
+    "pricing_requests_v3",
+    "product_stock_map",
+    "products_master",
+    "sku_departments",
+    "supplier_accounts",
+    "supplier_payments",
+    "supplier_returns",
+    "suppliers_master"
+   ]
+  },
+  "support-admin": {
+   "mounted": true,
+   "htmlLen": 697,
+   "textLen": 192,
+   "nonEmpty": true,
+   "heading": "🆘 بلاغات المستخدمين",
+   "ms": 1389,
+   "errors": {
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "missingFiles": [],
+    "blockedWebSockets": 0,
+    "blockedWrites": 0,
+    "blockedWriteSamples": [],
+    "pageErrorSamples": [],
+    "consoleErrorSamples": []
+   },
+   "tablesRead": [
+    "(root)",
+    "support_reports"
+   ]
+  }
+ },
+ "navigation": {
+  "sectionsClicked": 14,
+  "subsClicked": 11,
+  "items": [
+   {
+    "section": "orders",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "inventory",
+    "ok": true,
+    "subs": [
+     {
+      "sub": "orders-production",
+      "ok": true,
+      "contentNonEmpty": true
+     },
+     {
+      "sub": "dept-vip",
+      "ok": true,
+      "contentNonEmpty": true
+     },
+     {
+      "sub": "dept-masnaat",
+      "ok": true,
+      "contentNonEmpty": true
+     },
+     {
+      "sub": "dept-lahom",
+      "ok": true,
+      "contentNonEmpty": true
+     },
+     {
+      "sub": "dept-mo3mal",
+      "ok": true,
+      "contentNonEmpty": true
+     },
+     {
+      "sub": "orders-factory",
+      "ok": true,
+      "contentNonEmpty": true
+     },
+     {
+      "sub": "production-aggregate",
+      "ok": true,
+      "contentNonEmpty": true
+     }
+    ],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "purchasing",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "pricing",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "receiving",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "finance",
+    "ok": true,
+    "subs": [
+     {
+      "sub": "finance-treasury",
+      "ok": true,
+      "contentNonEmpty": true
+     },
+     {
+      "sub": "finance-mgr",
+      "ok": true,
+      "contentNonEmpty": true
+     }
+    ],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "stocktake",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "marketing",
+    "ok": true,
+    "subs": [
+     {
+      "sub": "barcode",
+      "ok": true,
+      "contentNonEmpty": true
+     },
+     {
+      "sub": "shelf-check",
+      "ok": true,
+      "contentNonEmpty": true
+     }
+    ],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "reports",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "decision-kitchen",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "market-products",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "addons",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "access-list",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   },
+   {
+    "section": "support-admin",
+    "ok": true,
+    "subs": [],
+    "linkSubs": 0,
+    "contentNonEmpty": true,
+    "newPageErrors": 0
+   }
+  ],
+  "errors": {
+   "pageErrors": 0,
+   "consoleErrors": 0,
+   "missingFiles": [],
+   "blockedWebSockets": 0,
+   "blockedWrites": 2,
+   "blockedWriteSamples": [
+    "POST (root)",
+    "POST rpc/sync_catalog_from_dc"
+   ],
+   "pageErrorSamples": [],
+   "consoleErrorSamples": []
+  }
+ },
+ "loginScreen": {
+  "rendered": true,
+  "errors": {
+   "pageErrors": 0,
+   "consoleErrors": 0,
+   "missingFiles": [],
+   "blockedWebSockets": 0,
+   "blockedWrites": 0,
+   "blockedWriteSamples": [],
+   "pageErrorSamples": [],
+   "consoleErrorSamples": []
+  }
+ },
+ "summary": {
+  "moduleKeys": 27,
+  "modulesMountedOk": 27,
+  "modulesWithPageErrors": 0,
+  "modulesWithConsoleErrors": 0,
+  "missingLocalFiles": [],
+  "shellPageErrors": 0,
+  "navPageErrors": 0,
+  "blockedWritesAnywhere": 6
+ }
+}
