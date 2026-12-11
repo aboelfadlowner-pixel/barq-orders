@@ -16,7 +16,9 @@ const args = process.argv.slice(2);
 const arg = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const ROOT = path.resolve(arg('--root', path.join(__dirname, '..', '..')));
 const OUT = arg('--out', null);
-const INDEX = 'file://' + path.join(ROOT, 'index.html');
+const { toFileUrl, relFromUrl } = require('./lib/paths');
+const ROOT_URL = toFileUrl(ROOT);
+const INDEX = toFileUrl(path.join(ROOT, 'index.html'));
 // حماية: الـharness بيفتح ملفات محلية فقط (file://) — مفيش خيار لفتح موقع حي.
 if (!INDEX.startsWith('file://') || !fs.existsSync(path.join(ROOT, 'index.html'))) { console.error('REFUSING: root must be a local folder containing index.html'); process.exit(3); }
 // Fail-closed على مستوى المتصفح: أي اسم host (غير localhost) مش بيتحل أصلاً، ومفيش proxy — يعني حتى لو الاعتراض (route) فشل
@@ -48,9 +50,12 @@ function attach(page, bag) {
     if (/\.css(\?|$)|fonts\.googleapis/.test(u)) return r.fulfill({ status: 200, contentType: 'text/css', body: '' });
     return r.fulfill({ status: 200, body: '' });
   });
-  page.on('requestfailed', (q) => { if (q.url().startsWith('file://')) bag.missingFiles.push(q.url().replace('file://' + ROOT + '/', '')); });
-  page.on('response', (r) => { if (r.url().startsWith('file://') && r.status() >= 400) bag.missingFiles.push(r.url().replace('file://' + ROOT + '/', '')); });
+  page.on('requestfailed', (q) => { if (q.url().startsWith('file://')) bag.missingFiles.push(relFromUrl(q.url(), ROOT_URL)); });
+  page.on('response', (r) => { if (r.url().startsWith('file://') && r.status() >= 400) bag.missingFiles.push(relFromUrl(r.url(), ROOT_URL)); });
 }
+// انتظار بشرط بدل وقت ثابت: الغلاف جاهز لما العناصر تظهر، والمحتوى «مستقر» لما حجمه ما يتغيرش 3 فحوصات (300ms) بعد حد أدنى (1200ms للموديول، 700ms للتنقل — زي القيم الثابتة القديمة) وبحد أقصى 4 ثواني (الحد الأدنى بيحافظ على نفس سلوك الـBaseline، والشرط بيطوّل بس على الأجهزة البطيئة).
+const readyShell = (p) => p.waitForFunction(() => window.BARQ_MODULES && Object.keys(window.BARQ_MODULES).length > 0 && document.querySelector('.sidebar-section') && document.getElementById('content-area'), null, { timeout: 15000 }).catch(() => {});
+const settle = (p, maxMs = 4000) => p.evaluate(async (max) => { const minMs = 700; const c = document.getElementById('content-area'); if (!c) return; let last = -1, same = 0; const t0 = Date.now(); while (Date.now() - t0 < max && (same < 3 || Date.now() - t0 < minMs)) { await new Promise((r) => setTimeout(r, 100)); const n = c.innerHTML.length; same = n === last ? same + 1 : 0; last = n; } }, maxMs);
 const newBag = () => ({ blockedWs: [], pageErrors: [], consoleErrors: [], missingFiles: [], blockedWrites: [], reads: [], stubbedExternal: [] });
 const uniq = (a) => [...new Set(a)].sort();
 const summ = (b) => ({ pageErrors: b.pageErrors.length, consoleErrors: b.consoleErrors.length, missingFiles: uniq(b.missingFiles), blockedWebSockets: (b.blockedWs || []).length, blockedWrites: b.blockedWrites.length, blockedWriteSamples: uniq(b.blockedWrites).slice(0, 8), pageErrorSamples: uniq(b.pageErrors).slice(0, 5), consoleErrorSamples: uniq(b.consoleErrors).slice(0, 5) });
@@ -91,7 +96,7 @@ const summ = (b) => ({ pageErrors: b.pageErrors.length, consoleErrors: b.console
   const mkCtx = async () => { const c = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await c.addInitScript((s) => { try { localStorage.setItem('barq_unified_session', JSON.stringify(s)); } catch (e) {} }, ADMIN_SESSION); return c; };
 
   let ctx = await mkCtx(); let page = await ctx.newPage(); let bag = newBag(); attach(page, bag);
-  await page.goto(INDEX); await page.waitForTimeout(1500);
+  await page.goto(INDEX); await readyShell(page);
   const shell = await page.evaluate((base) => {
     const names = Object.getOwnPropertyNames(window).filter((n) => !base.includes(n));
     const appGlobals = names.filter((n) => /^(BARQ_|Barq|SB_|_barq|_syncInterval|_lastSyncTime|_knownOrderIds)/.test(n)).sort();
@@ -107,7 +112,7 @@ const summ = (b) => ({ pageErrors: b.pageErrors.length, consoleErrors: b.console
   await ctx.close();
 
   // ---------- 3) مصفوفة الصلاحيات (بيانات بحتة من BARQ_AUTH) ----------
-  ctx = await mkCtx(); page = await ctx.newPage(); bag = newBag(); attach(page, bag); await page.goto(INDEX); await page.waitForTimeout(800);
+  ctx = await mkCtx(); page = await ctx.newPage(); bag = newBag(); attach(page, bag); await page.goto(INDEX); await readyShell(page);
   res.roleSections = await page.evaluate(() => {
     const out = {}; const R = BARQ_AUTH.ROLES;
     if (R) Object.keys(R).sort().forEach((k) => { out[k] = (R[k].sections || []).slice().sort(); });
@@ -124,7 +129,7 @@ const summ = (b) => ({ pageErrors: b.pageErrors.length, consoleErrors: b.console
     const r = await p.evaluate(async (k) => {
       const box = document.getElementById('content-area'); if (!box) return { mounted: false, reason: 'no #content-area' };
       try { const x = window.BARQ_MODULES[k].mount(box, k); if (x && typeof x.then === 'function') await x; } catch (e) { return { mounted: false, reason: 'throw: ' + String(e && e.message).slice(0, 150) }; }
-      await new Promise((r) => setTimeout(r, 1200));
+      { const t0 = Date.now(); let last = -1, same = 0; while (Date.now() - t0 < 4000 && (same < 3 || Date.now() - t0 < 1200)) { await new Promise((r) => setTimeout(r, 100)); const n = box.innerHTML.length; same = n === last ? same + 1 : 0; last = n; } }
       const txt = (box.innerText || '').trim();
       return { mounted: true, htmlLen: box.innerHTML.length, textLen: txt.length, nonEmpty: txt.length > 0 || box.querySelector('canvas,table,input,button,img') !== null, heading: txt.split('\n').filter(Boolean)[0] ? txt.split('\n').filter(Boolean)[0].slice(0, 60) : '' };
     }, key);
@@ -139,13 +144,13 @@ const summ = (b) => ({ pageErrors: b.pageErrors.length, consoleErrors: b.console
   const nav = [];
   for (const t of navTargets) {
     const before = bag.pageErrors.length;
-    try { await page.click(`.sidebar-section[data-section="${t.section}"]`, { timeout: 3000 }); await page.waitForTimeout(700); } catch (e) { nav.push({ section: t.section, ok: false, reason: 'click failed' }); continue; }
+    try { await page.click(`.sidebar-section[data-section="${t.section}"]`, { timeout: 3000 }); await settle(page); } catch (e) { nav.push({ section: t.section, ok: false, reason: 'click failed' }); continue; }
     const subs = await page.evaluate((s) => [...document.querySelectorAll(`.sidebar-subitem[data-section="${s}"]:not(.sidebar-subitem-link)`)].map((e) => e.getAttribute('data-sub')), t.section);
     const linkSubs = await page.evaluate((s) => document.querySelectorAll(`.sidebar-subitem-link[data-section="${s}"]`).length, t.section);
     const entry = { section: t.section, ok: true, subs: [], linkSubs };
     entry.contentNonEmpty = await page.evaluate(() => { const c = document.getElementById('content-area'); return !!c && c.innerText.trim().length > 0; });
     for (const s of subs) {
-      try { await page.click(`.sidebar-subitem[data-sub="${s}"]`, { timeout: 3000 }); await page.waitForTimeout(700); } catch (e) { entry.subs.push({ sub: s, ok: false }); continue; }
+      try { await page.click(`.sidebar-subitem[data-sub="${s}"]`, { timeout: 3000 }); await settle(page); } catch (e) { entry.subs.push({ sub: s, ok: false }); continue; }
       entry.subs.push({ sub: s, ok: true, contentNonEmpty: await page.evaluate(() => { const c = document.getElementById('content-area'); return !!c && c.innerText.trim().length > 0; }) });
     }
     entry.newPageErrors = bag.pageErrors.length - before; nav.push(entry);
@@ -155,7 +160,7 @@ const summ = (b) => ({ pageErrors: b.pageErrors.length, consoleErrors: b.console
 
   // ---------- 6) شاشة الدخول (من غير جلسة) ----------
   const c0 = await browser.newContext(); const p0 = await c0.newPage(); const b0 = newBag(); attach(p0, b0);
-  await p0.goto(INDEX); await p0.waitForTimeout(1000);
+  await p0.goto(INDEX); await p0.waitForSelector('input[type=password]', { timeout: 8000 }).catch(() => {});
   res.loginScreen = { rendered: await p0.evaluate(() => !!document.querySelector('input[type=password]')), errors: summ(b0) }; await c0.close();
 
   // ---------- ملخص ----------

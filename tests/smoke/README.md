@@ -23,7 +23,46 @@ NODE_PATH=<مسار node_modules اللي فيه playwright> node tests/smoke/sm
 node tests/smoke/compare.js tests/smoke/baseline/main-02d11fe.json /tmp/current.json   # exit 1 لو فيه تراجع
 node tests/smoke/report.js /tmp/current.json > /tmp/CURRENT.md                          # تقرير مقروء
 ```
-يستغرق حوالي دقيقتين (صفحة نظيفة لكل مفتاح من الـ27).
+يستغرق حوالي دقيقتين (صفحة نظيفة لكل مفتاح من الـ27). الانتظارات بشرط (ظهور الغلاف، واستقرار المحتوى: حد أدنى 1200ms للموديول/700ms للتنقل زي الوقت الثابت القديم، ويطوّل لحد 4 ثواني لو المحتوى لسه بيتغيّر) مش بوقت ثابت، فبتتحمل الأجهزة البطيئة. المسارات بتتحول لـ`file://` بـ`url.pathToFileURL` (تشتغل على Windows).
+
+### اختبارات الأدوات نفسها (من غير متصفح، ثواني)
+```bash
+node tests/smoke/compare-selftest.js   # منطق compare.js و--approved (13 حالة)
+node tests/smoke/paths-selftest.js     # مسارات Windows/POSIX (file:// URL)
+```
+
+## تغيير معتمد عمدًا (`--approved`)
+بعض الـPRs بتشيل دوال عمدًا (مثلًا PR2 بيشيل دوال المستخدمين من `BARQ_ORD`). `compare.js` هيعتبرها FAIL. عشان تتحول لـINFO لازم **اعتماد صريح ومحدد**:
+```bash
+node tests/smoke/compare.js tests/smoke/baseline/main-02d11fe.json /tmp/current.json --approved approvals.json
+```
+```json
+{
+  "baselineSha": "02d11fe",
+  "approvals": [
+    { "pr": "#<رقم أو رابط الـPR>",
+      "reason": "سبب الاعتماد (10 حروف على الأقل)",
+      "match": ["export removed: BARQ_ORD.doLogin", "export removed: BARQ_ORD.findUser"] }
+  ]
+}
+```
+- **المطابقة حرفية تامة** لنص سطر الـFAIL كما بيظهر (مفيش wildcard ولا regex). اللي مش مكتوب بالاسم يفضل **FAIL**.
+- `pr` و`reason` و`match` و`baselineSha` إجبارية. أي نقص → exit 2 ومفيش اعتماد بيتطبّق.
+- الاعتماد مربوط بـbaseline واحد: لو الـbaseline اتغيّر (`baselineSha` مش مطابق) → exit 2 (الاعتمادات القديمة ما بتتطبقش تلقائيًا).
+- كل بند معتمد بيظهر `INFO APPROVED (<pr>): <النص> — <السبب>`. بند معتمد ما اتطابقش مع أي FAIL بيظهر WARN (زائد/قديم).
+- ملف الاعتمادات بيتراجع مع الـPR نفسه (يتحط جنب الـPR أو في وصفه) ومش جزء من الـBaseline.
+
+## تحديث الـBaseline بعد كل دمج معتمد
+1. الدمج لازم يكون اتوافق عليه صراحةً، والمقارنة قبله كانت PASS أو FAIL **كله معتمد** بـ`--approved`.
+2. بعد الدمج، على نسخة نظيفة من `main` الجديد (`git status` نضيف):
+   ```bash
+   SHA=$(git rev-parse --short HEAD)
+   node tests/smoke/smoke.js --out tests/smoke/baseline/main-$SHA.json
+   node tests/smoke/report.js tests/smoke/baseline/main-$SHA.json > tests/smoke/BASELINE.md
+   ```
+3. **الـBaseline القديم يفضل في `baseline/` ولا يتمسح ولا يتعدّل** (هو السجل التاريخي). الملف الجديد بيتضاف بس.
+4. شغّل `compare.js` للجديد مقابل القديم **بنفس ملف `--approved`** وراجع إن الفروق هي المعتمدة بالظبط، وبعدها الـBaseline الجديد هو المرجع للـPRs اللي بعده.
+5. الـBaseline الجديد والـBASELINE.md بيتعملوا في commit/PR مستقل ويتراجعوا مثل أي تغيير.
 
 ## اللي بيتختبر
 1. ملفات `index.html` (JS/CSS) موجودة، وبصمة sha256 لكل ملف.
@@ -35,6 +74,7 @@ node tests/smoke/report.js /tmp/current.json > /tmp/CURRENT.md                  
 
 ## معايير compare.js
 - **FAIL**: مفتاح موديول أو global أو export اتشال، موديول ما بقاش يتركّب/بقى فاضي، أخطاء جديدة، ملف مفقود، قسم في القايمة اتكسر، أو مصفوفة الصلاحيات اتغيرت.
+- **FAIL ومعتمد**: لو مطابق حرفيًا لبند في `--approved` → INFO (انظر القسم تحت). غير كده يفضل FAIL.
 - **WARN**: إضافات (مفاتيح/exports جديدة)، تغيّر جداول القراءة أو محاولات الكتابة عند الفتح.
 - **INFO**: ملفات اتغيرت/اتضافت (متوقع في المراحل).
 

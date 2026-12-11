@@ -39,7 +39,7 @@ async function runMode(browser, withRoutes) {
     await ctx.route(/^(https?|wss?|ftp):\/\//, (r) => { hits.http.push(r.request().method() + ' ' + r.request().url().slice(0, 80)); r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }); });
     await ctx.routeWebSocket(/.*/, (ws) => { hits.ws.push(ws.url()); ws.close(); });
   }
-  await page.goto('file://' + require('path').resolve(__dirname, '..', '..', 'index.html')); await page.waitForTimeout(500);
+  await page.goto(require('./lib/paths').toFileUrl(require('path').resolve(__dirname, '..', '..', 'index.html'))); await page.waitForTimeout(500);
   const out = await page.evaluate(VECTORS); await page.waitForTimeout(500);
   await ctx.close(); return { out, hits, popups: popups.length };
 }
